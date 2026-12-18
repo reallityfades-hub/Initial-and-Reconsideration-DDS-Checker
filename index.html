@@ -447,6 +447,7 @@
           </div>
           <div id="flagsContainer"></div>
           <div class="toolbar" style="margin-top:10px;">
+            <button type="button" id="copyMemberBtn">Copy Member Summary</button>
             <button type="button" id="copyRepBtn">Copy Rep Notes</button>
             <button type="button" id="copyPacketBtn">Copy Full Packet</button>
             <button type="button" id="resetBtn" class="ghost">Start Over</button>
@@ -628,7 +629,8 @@
         policyRef: '20 CFR 404.1504 / 416.904 • POMS DI 11005.006 / DI 23022.001',
         repQ: 'Verify VA rating decision is not treated as binding (claims on/after 2017-03-27), confirm underlying VA medical/C&P records were evaluated, and check 100% P&T or Wounded Warrior expedited processing flag.',
         plainFact: 'I included VA medical records and exams in my claim and want to confirm they were reviewed alongside my other records, and that any 100% P&T expedited flag was applied.',
-        gatherTip: 'Save your VA rating letter and highlight the underlying C&P exams and VA clinic notes.'
+        gatherTip: 'Save your VA rating letter and highlight the underlying C&P exams and VA clinic notes.',
+        coachCheck: 'Confirm the 100% P&T or Wounded Warrior expedited flag carried over into reconsideration/appeal, not just initial intake.'
       },
       {
         id: 'missing_va_dod_records',
@@ -642,7 +644,8 @@
         policyRef: '20 CFR 404.1512 / 416.912 • POMS DI 22505.001',
         repQ: 'Cross-check the Exhibit List for all VA medical centers (including other VISNs), C&P exams, and military/DoD treatment records.',
         plainFact: 'Some of my VA clinic notes, C&P exam reports, or military treatment records appear missing from the decision.',
-        gatherTip: 'List every VA medical center (including other VISNs) and DoD clinic missing from the Exhibit List.'
+        gatherTip: 'List every VA medical center (including other VISNs) and DoD clinic missing from the Exhibit List.',
+        coachCheck: 'Verify outside/community-care VA packets, other VISNs, and service treatment records (DoD) against the Exhibit List.'
       }
     ]);
 
@@ -652,7 +655,7 @@
       { key: 'ce_over_treating', label: 'CE reliance', plainHint: 'A short exam may have been given more weight than your regular doctors.', gather: 'Gather recent visit notes and treatment summaries from your regular providers.', re: /\b(consultative\s+exam|ce\s+report|purchased\s+exam)\b/gi },
       { key: 'symptoms_ssr_16_3p', label: 'Symptom / ADL framing', plainHint: 'Brief clinic visits can miss flare-ups, fatigue, and medication side effects.', gather: 'Jot down a few concrete examples of bad days, rest breaks, and side effects.', re: /\b(activities\s+of\s+daily\s+living|conservative\s+treatment|normal\s+gait)\b/gi },
       { key: 'missing_pdd_explanation', label: 'Explanation / file gap', plainHint: 'The notice may not explain which records or worksheets were reviewed.', gather: 'Request the full electronic folder and explanation (SSA-3288).', re: /\b(explanation\s+of\s+determination|exhibit\s+list|incomplete\s+file)\b/gi },
-      { key: 'va_evidence_not_addressed', label: 'VA / C&P mention', plainHint: 'SSA does not adopt VA ratings, but DDS must still review underlying VA medical evidence.', gather: 'Save your VA rating letter and gather the underlying C&P exam and VA clinic notes.', re: /\b(va\s+rating|c\s*&\s*p\s+exam|department\s+of\s+veterans\s+affairs|100%\s*p\s*&\s*t|permanent\s+and\s+total)\b/gi }
+      { key: 'va_evidence_not_addressed', label: 'VA / C&P / TDIU mention', plainHint: 'SSA does not adopt VA ratings, but DDS must still review underlying VA medical evidence.', gather: 'Save your VA rating letter and gather the underlying C&P exam and VA clinic notes.', re: /\b(va\s+rating|c\s*&\s*p\s+exam|department\s+of\s+veterans\s+affairs|100%\s*p\s*&\s*t|permanent\s+and\s+total|tdiu|service[-\s]connected)\b/gi }
     ];
 
     const APPEAL_GUIDE_HTML = `
@@ -914,7 +917,7 @@
             </label>
             <label class="option-card ${state.veteran ? 'selected' : ''}">
               <input type="checkbox" id="veteranCheck" ${state.veteran ? 'checked' : ''} />
-              <span><span class="option-title">Veteran / VA disability claim applies</span><span class="option-sub">Unlocks VA/DoD record checks and 100% P&amp;T expedited flag reminder.</span></span>
+              <span><span class="option-title">Veteran / VA disability claim applies</span><span class="option-sub">Unlocks VA/DoD record checks, Coach/Prep notes, and 100% P&amp;T expedited flag reminder.</span></span>
             </label>
           </div>
           ${state.veteran ? `<div class="callout"><strong>Veteran Note:</strong> VA ratings aren't binding on SSA (for claims filed on/after 2017-03-27), but DDS still must review your <strong>underlying VA medical records and C&amp;P exams</strong>. If you have a <strong>100% P&amp;T</strong> rating (or Wounded Warrior status), confirm expedited processing was flagged.</div>` : ''}
@@ -925,6 +928,7 @@
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button type="button" data-step="4">Scan Notice First</button>
               <button type="button" id="flagMissingFileBtn">I Don't Have My File Yet</button>
+              <button type="button" id="presetVeteranBtn">Veteran SSDI Preset</button>
             </div>
           </div>
           ${APPEAL_GUIDE_HTML}
@@ -1044,6 +1048,7 @@
                 <span class="sev ${r.severity}">${TIER_LABELS[r.severity]}</span>
               </div>
               <div style="font-size:12px;color:var(--text-muted);">${r.gatherTip || r.repQ}</div>
+              ${r.coachCheck ? `<div style="font-size:11.5px;color:var(--accent-hover);background:var(--accent-soft);border:1px solid var(--accent-border);border-radius:6px;padding:5px 8px;margin-top:6px;"><strong>Coach / Prep Check:</strong> ${r.coachCheck}</div>` : ''}
               <details style="margin-top:5px;">
                 <summary style="font-size:11.5px;color:var(--text-soft);cursor:pointer;">Rep audit &amp; policy cite</summary>
                 <div style="font-size:11.5px;color:var(--text-muted);margin-top:4px;">${r.repQ}</div>
@@ -1335,6 +1340,15 @@
         showToast('Flagged missing file / explanation');
         return;
       }
+      if (e.target.id === 'presetVeteranBtn') {
+        state.track = 'SSDI';
+        state.veteran = true;
+        state.checks.va_evidence_not_addressed = true;
+        invalidateActiveCache();
+        renderAll();
+        showToast('Veteran SSDI preset applied');
+        return;
+      }
       if (e.target.id === 'clearScannerBtn') {
         state.noticeText = '';
         state.scannerHits = [];
@@ -1386,6 +1400,18 @@
       } catch (_) {}
       showToast('Clipboard blocked — select text to copy');
     }
+
+    $('copyMemberBtn').addEventListener('click', () => {
+      const flagged = getFlaggedRules();
+      const lines = [
+        `Appeal Checklist Summary — ${state.track} (${state.stage === 'initial' ? 'Initial Denial' : 'Reconsideration Denial'})${state.veteran ? ' • Veteran / VA' : ''}`,
+        '',
+        ...(flagged.length ? flagged.map((r) => `• ${r.title}\n  Gather: ${r.gatherTip || r.repQ}${r.coachCheck ? '\n  Prep Check: ' + r.coachCheck : ''}`) : ['• No specific issues flagged yet.']),
+        '',
+        'Note: Plain-language preparation summary only (no policy citations or legal advice).'
+      ];
+      copyToClipboard(lines.join('\n'), 'Copied member summary');
+    });
 
     $('copyRepBtn').addEventListener('click', () => {
       const flagged = getFlaggedRules();
