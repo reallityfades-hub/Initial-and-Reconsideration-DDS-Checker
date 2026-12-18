@@ -483,13 +483,13 @@
         id: 'recon_rubber_stamp',
         step: 3,
         section: 'Reconsideration',
-        title: 'Reconsideration repeated initial denial without new review',
+        title: 'Reconsideration outcome mirrors initial rationale on updated file',
         severity: 'check',
         tracks: ['SSDI', 'SSI_ADULT', 'SSI_CHILD'],
         requireRecon: true,
         policyRef: '20 CFR 404.913-404.916 / 416.1413-416.1416 • POMS DI 29001.001',
         repQ: 'Confirm whether new recon evidence was actually evaluated by a different adjudicator/MC/PC.',
-        plainFact: 'My reconsideration denial repeated the first decision even after I submitted updated medical records.'
+        plainFact: 'My reconsideration decision reached the same conclusion after I submitted updated medical records, so I want to confirm how the new evidence was weighed.'
       },
       {
         id: 'symptoms_ssr_16_3p',
@@ -981,8 +981,8 @@
         expectExactFlags: 0
       },
       {
-        id: 'tc_recon_rubber_stamp',
-        name: 'SSDI Reconsideration — Rubber-Stamp Denial',
+        id: 'tc_recon_new_evidence_review',
+        name: 'SSDI Reconsideration — Updated Records & Symptom Review',
         year: '2027',
         track: 'SSDI',
         stage: 'recon',
@@ -990,7 +990,7 @@
         workIssue: 'none',
         checks: { recon_rubber_stamp: true, symptoms_ssr_16_3p: true },
         noticeText: '',
-        notes: '',
+        notes: 'Confirm how newly submitted reconsideration evidence and updated symptom details were addressed.',
         expectMinFlags: 2
       },
       {
