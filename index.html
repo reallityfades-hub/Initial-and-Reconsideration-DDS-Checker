@@ -462,8 +462,8 @@
         tracks: ['SSDI', 'SSI_ADULT', 'SSI_CHILD'],
         requireRecon: false,
         policyRef: '20 CFR 404.1520c / 416.920c • POMS DI 24503.050',
-        repQ: 'Check supportability and consistency findings for treating vs. consultative exam notes.',
-        plainFact: 'A brief one-time exam seemed to outweigh years of treatment notes from my regular providers.'
+        repQ: 'Audit supportability and consistency findings (20 CFR 404.1520c / 416.920c for claims filed on/after 2017-03-27; legacy treating-source rule 404.1527 if earlier) and verify whether the CE was actually credited over longitudinal records.',
+        plainFact: 'A brief one-time exam seemed to outweigh years of treatment notes from my regular providers; please confirm whether the decision explained supportability and consistency.'
       },
       {
         id: 'listings_skipped_or_combo',
@@ -981,7 +981,7 @@
       },
       {
         id: 'tc_prw_grid_and_ce',
-        name: 'SSDI — PRW/Grid (Note) & CE Weighting (Check)',
+        name: 'SSDI — PRW/Grid (Note) & CE Persuasiveness (Check)',
         year: '2027',
         track: 'SSDI',
         stage: 'recon',
@@ -989,7 +989,7 @@
         workIssue: 'none',
         checks: { prw_error_or_grid: true, ce_over_treating: true },
         noticeText: '',
-        notes: 'Check 5-year lookback and consultative exam.',
+        notes: 'Check 5-year lookback; verify filing date (pre/post 2017-03-27) and CE supportability/consistency explanation.',
         expectExactFlags: 2
       }
     ];
