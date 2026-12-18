@@ -541,11 +541,12 @@
       }
     ]);
 
+    const RULES_BY_ID = Object.freeze(Object.fromEntries(RULES.map((r) => [r.id, r])));
     const SCAN_PATTERNS = [
-      { key: 'missing_treating_records', label: 'Missing records', re: /\b(not\s+received|failed\s+to\s+respond|no\s+evidence\s+from|missing\s+records)\b/i },
-      { key: 'ce_over_treating', label: 'CE reliance', re: /\b(consultative\s+exam|ce\s+report|purchased\s+exam)\b/i },
-      { key: 'symptoms_ssr_16_3p', label: 'Symptom / ADL framing', re: /\b(activities\s+of\s+daily\s+living|conservative\s+treatment|normal\s+gait)\b/i },
-      { key: 'missing_pdd_explanation', label: 'Explanation / file gap', re: /\b(explanation\s+of\s+determination|exhibit\s+list|incomplete\s+file)\b/i }
+      { key: 'missing_treating_records', label: 'Missing records', plainHint: 'Check whether a clinic or hospital name is missing from the Exhibit List.', gather: 'List every clinic/hospital from your application and request the Exhibit List.', re: /\b(not\s+received|failed\s+to\s+respond|no\s+evidence\s+from|missing\s+records)\b/gi },
+      { key: 'ce_over_treating', label: 'CE reliance', plainHint: 'A short exam may have been given more weight than your regular doctors.', gather: 'Gather recent visit notes and treatment summaries from your regular providers.', re: /\b(consultative\s+exam|ce\s+report|purchased\s+exam)\b/gi },
+      { key: 'symptoms_ssr_16_3p', label: 'Symptom / ADL framing', plainHint: 'Brief clinic visits can miss flare-ups, fatigue, and medication side effects.', gather: 'Jot down a few concrete examples of bad days, rest breaks, and side effects.', re: /\b(activities\s+of\s+daily\s+living|conservative\s+treatment|normal\s+gait)\b/gi },
+      { key: 'missing_pdd_explanation', label: 'Explanation / file gap', plainHint: 'The notice may not explain which records or worksheets were reviewed.', gather: 'Request the full electronic folder and explanation (SSA-3288).', re: /\b(explanation\s+of\s+determination|exhibit\s+list|incomplete\s+file)\b/gi }
     ];
 
     const APPEAL_GUIDE_HTML = `
@@ -608,8 +609,8 @@
       if (!normalized) return [];
       const hits = [];
       for (const p of SCAN_PATTERNS) {
-        const flags = p.re.flags.includes('g') ? p.re.flags : p.re.flags + 'g';
-        const re = new RegExp(p.re.source, flags);
+        const re = p.re;
+        re.lastIndex = 0;
         let matched = false;
         let m;
         while ((m = re.exec(normalized)) !== null) {
@@ -786,6 +787,15 @@
             <input type="checkbox" id="blindCheck" ${state.blind ? 'checked' : ''} />
             <span><span class="option-title">Statutory Blindness applies</span><span class="option-sub">Title II/SSDI blind SGA ($2,830 in 2026; $2,950 in 2027); SSI uses non-blind SGA.</span></span>
           </label>
+          <div class="callout" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+            <div>
+              <strong>Faster Path:</strong> Have your denial letter or Exhibit List handy? Scan it first to pre-spot issues, or flag a missing file right away.
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" data-step="4">Scan Notice First</button>
+              <button type="button" id="flagMissingFileBtn">I Don't Have My File Yet</button>
+            </div>
+          </div>
           ${APPEAL_GUIDE_HTML}
         `;
       } else if (state.step === 1) {
@@ -895,6 +905,17 @@
       $('baselineLine').textContent = base.text;
       $('baselineLine').classList.toggle('warn', base.warn);
 
+      const gatherTips = {
+        step1_sga_error: 'Pull paystubs, gross vs. net numbers, and any employer accommodations/expenses.',
+        missing_treating_records: 'List every clinic/hospital from your application and request the Exhibit List.',
+        ce_over_treating: 'Gather recent visit notes and longitudinal records from your regular providers.',
+        listings_skipped_or_combo: 'Note your strongest diagnoses and daily limits to compare against Listings/domains.',
+        recon_rubber_stamp: 'Highlight any new records submitted after the initial denial and their dates.',
+        symptoms_ssr_16_3p: 'Jot down concrete examples of bad days, rest breaks, and medication side effects.',
+        rfc_omitted_limits: 'Track off-task time, lying-down needs, or missed days in a short log.',
+        prw_error_or_grid: 'Write a 1-line summary of your actual past job duties and physical/mental demands.',
+        missing_pdd_explanation: 'Request the full electronic folder and explanation (SSA-3288).'
+      };
       $('flagsContainer').innerHTML = flagged.length
         ? flagged.map((r) => `
             <div class="flag-item">
@@ -902,10 +923,15 @@
                 <strong style="font-size:12.5px;">${r.title}</strong>
                 <span class="sev ${r.severity}">${TIER_LABELS[r.severity]}</span>
               </div>
-              <div style="font-size:12px;color:var(--text-muted);">${r.repQ}</div>
+              <div style="font-size:12px;color:var(--text-muted);">${gatherTips[r.id] || r.repQ}</div>
+              <details style="margin-top:5px;">
+                <summary style="font-size:11.5px;color:var(--text-soft);cursor:pointer;">Rep audit &amp; policy cite</summary>
+                <div style="font-size:11.5px;color:var(--text-muted);margin-top:4px;">${r.repQ}</div>
+                <div class="policy-ref">${r.policyRef}</div>
+              </details>
             </div>
           `).join('')
-        : '<div style="font-size:12.5px;color:var(--text-soft);padding:8px 0;">No DDS issues flagged yet.</div>';
+        : '<div style="font-size:12.5px;color:var(--text-soft);padding:8px 0;">No DDS issues flagged yet. Scan a notice or check items on the left.</div>';
 
       const generated = buildPlainFactsDraft(flagged);
       const currentIds = flagged.map((r) => r.id).join(',');
@@ -1139,11 +1165,23 @@
       if (e.target.id === 'noticeInput') debouncedScan(e.target.value);
       if (e.target.id === 'notesInput') {
         state.notes = e.target.value;
-        if (DRAFT_STATE.customText === null) $('plainFactsDraft').value = buildPlainFactsDraft(getFlaggedRules());
+        if (DRAFT_STATE.customText === null) {
+          const val = buildPlainFactsDraft(getFlaggedRules());
+          $('plainFactsDraft').value = val;
+          const mirror = $('plainFactsPrintMirror');
+          if (mirror) mirror.textContent = val;
+        }
       }
     });
 
     $('stepPanel').addEventListener('click', (e) => {
+      if (e.target.id === 'flagMissingFileBtn') {
+        state.checks.missing_pdd_explanation = true;
+        state.step = 4;
+        renderAll();
+        showToast('Flagged missing file / explanation');
+        return;
+      }
       if (e.target.id === 'clearScannerBtn') {
         state.noticeText = '';
         state.scannerHits = [];
