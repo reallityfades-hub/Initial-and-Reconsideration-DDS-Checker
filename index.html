@@ -630,7 +630,7 @@
         repQ: 'Verify VA rating decision is not treated as binding (claims on/after 2017-03-27), confirm underlying VA medical/C&P records were evaluated, and check 100% P&T or Wounded Warrior expedited processing flag.',
         plainFact: 'I included VA medical records and exams in my claim and want to confirm they were reviewed alongside my other records, and that any 100% P&T expedited flag was applied.',
         gatherTip: 'Save your VA rating letter and highlight the underlying C&P exams and VA clinic notes.',
-        coachCheck: 'Confirm the 100% P&T or Wounded Warrior expedited flag carried over into reconsideration/appeal, not just initial intake.'
+        coachCheck: 'Double-check that your priority review flag stayed on your file after your first denial—not just when you first applied.'
       },
       {
         id: 'missing_va_dod_records',
@@ -645,7 +645,7 @@
         repQ: 'Cross-check the Exhibit List for all VA medical centers (including other VISNs), C&P exams, and military/DoD treatment records.',
         plainFact: 'Some of my VA clinic notes, C&P exam reports, or military treatment records appear missing from the decision.',
         gatherTip: 'List every VA medical center (including other VISNs) and DoD clinic missing from the Exhibit List.',
-        coachCheck: 'Verify outside/community-care VA packets, other VISNs, and service treatment records (DoD) against the Exhibit List.'
+        coachCheck: 'Check that records from all VA clinics, outside VA care, and military service doctors are listed in your file.'
       },
       {
         id: 'expedited_flag_missing',
@@ -661,7 +661,7 @@
         repQ: 'Verify the expedited processing flag (100% P&T or MC-WW / EDCS Wounded Warrior) is active on the current appeal level and not dropped after initial intake.',
         plainFact: 'I qualify for expedited veteran processing and want to confirm that flag is active on my appeal along with my VA notification letter or service records.',
         gatherTip: 'Attach your VA 100% P&T notification letter (or active-duty onset records) and confirm the expedited flag on your appeal receipt.',
-        coachCheck: 'Expedited processing speeds up review—it does not guarantee approval—so keep submitting complete medical evidence.'
+        coachCheck: 'A priority review flag helps your case move faster, but it does not mean automatic approval—keep sending updated medical records.'
       }
     ]);
 
@@ -937,7 +937,7 @@
             </label>
             <label class="option-card ${state.veteran ? 'selected' : ''}">
               <input type="checkbox" id="veteranCheck" ${state.veteran ? 'checked' : ''} />
-              <span><span class="option-title">Veteran / VA disability claim applies</span><span class="option-sub">Unlocks VA/DoD record checks, Coach/Prep notes, and 100% P&amp;T expedited flag reminder.</span></span>
+              <span><span class="option-title">Veteran / VA disability claim applies</span><span class="option-sub">Unlocks VA/DoD record checks, Helpful Check notes, and 100% P&amp;T expedited flag reminder.</span></span>
             </label>
           </div>
           ${state.veteran ? `
@@ -963,7 +963,7 @@
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button type="button" data-step="4">Scan Notice First</button>
               <button type="button" id="flagMissingFileBtn">I Don't Have My File Yet</button>
-              <button type="button" id="presetVeteranBtn">Veteran SSDI Preset</button>
+              <button type="button" id="presetVeteranBtn">Quick Setup for Veterans</button>
             </div>
           </div>
           ${APPEAL_GUIDE_HTML}
@@ -1083,7 +1083,7 @@
                 <span class="sev ${r.severity}">${TIER_LABELS[r.severity]}</span>
               </div>
               <div style="font-size:12px;color:var(--text-muted);">${r.gatherTip || r.repQ}</div>
-              ${r.coachCheck ? `<div style="font-size:11.5px;color:var(--accent-hover);background:var(--accent-soft);border:1px solid var(--accent-border);border-radius:6px;padding:5px 8px;margin-top:6px;"><strong>Coach / Prep Check:</strong> ${r.coachCheck}</div>` : ''}
+              ${r.coachCheck ? `<div style="font-size:11.5px;color:var(--accent-hover);background:var(--accent-soft);border:1px solid var(--accent-border);border-radius:6px;padding:5px 8px;margin-top:6px;"><strong>Helpful Check:</strong> ${r.coachCheck}</div>` : ''}
               <details style="margin-top:5px;">
                 <summary style="font-size:11.5px;color:var(--text-soft);cursor:pointer;">Rep audit &amp; policy cite</summary>
                 <div style="font-size:11.5px;color:var(--text-muted);margin-top:4px;">${r.repQ}</div>
@@ -1390,7 +1390,7 @@
         state.checks.va_evidence_not_addressed = true;
         invalidateActiveCache();
         renderAll();
-        showToast('Veteran SSDI preset applied');
+        showToast('Veteran setup applied');
         return;
       }
       if (e.target.id === 'clearScannerBtn') {
@@ -1450,7 +1450,7 @@
       const lines = [
         `Appeal Checklist Summary — ${state.track} (${state.stage === 'initial' ? 'Initial Denial' : 'Reconsideration Denial'})${state.veteran ? ' • Veteran / VA' : ''}`,
         '',
-        ...(flagged.length ? flagged.map((r) => `• ${r.title}\n  Gather: ${r.gatherTip || r.repQ}${r.coachCheck ? '\n  Prep Check: ' + r.coachCheck : ''}`) : ['• No specific issues flagged yet.']),
+        ...(flagged.length ? flagged.map((r) => `• ${r.title}\n  Gather: ${r.gatherTip || r.repQ}${r.coachCheck ? '\n  Helpful Check: ' + r.coachCheck : ''}`) : ['• No specific issues flagged yet.']),
         '',
         ...(state.pt100 || state.woundedWarrior ? ['Expedited Flag Reminder: Attach your VA award/notification letter (or active-duty onset records) and confirm the expedited flag on your appeal receipt.'] : []),
         'Note: Plain-language preparation summary only (no policy citations or legal advice).'
