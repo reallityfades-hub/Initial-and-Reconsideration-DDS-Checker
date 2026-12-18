@@ -202,6 +202,63 @@
       gap: 14px;
       min-width: 0;
     }
+    @media (max-width: 940px) {
+      .sticky-summary { position: static; }
+      .option-grid { grid-template-columns: 1fr; }
+      .nav-footer { flex-direction: row; gap: 10px; }
+      .nav-footer button { flex: 1; min-height: 42px; }
+    }
+    .summary-tabs {
+      display: flex;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+    .summary-tab {
+      flex: 1;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+    }
+    .summary-tab.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent-hover);
+    }
+    .scanner-snippet {
+      font-size: 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--warn-border);
+      border-radius: 6px;
+      padding: 7px 10px;
+      margin-top: 6px;
+    }
+    .scanner-snippet mark {
+      background: #fef08a;
+      color: var(--text);
+      padding: 0 2px;
+      border-radius: 3px;
+    }
+    .draft-stale-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      margin-bottom: 8px;
+    }
 
     .kpi-row {
       display: flex;
@@ -370,37 +427,46 @@
             <div style="font-size:12px;color:var(--text-muted);font-weight:600;">POSSIBLE DDS ISSUES</div>
             <div style="font-size:12px;color:var(--text-soft);" id="trackSummary">Title II (SSDI) • Initial Denial</div>
           </div>
-          <div class="kpi-num" id="flagCount">0</div>
+          <div class="kpi-num" id="flagCount" aria-live="polite">0</div>
         </div>
 
         <div class="tier-pills" id="tierPills"></div>
         <div class="routing-line" id="routingLine"></div>
         <div class="baseline-line" id="baselineLine"></div>
 
-        <div class="callout warn" style="margin:10px 0;">
-          <strong>Keep Policy Jargon Off SSA Forms:</strong> Keep SSA-3441-BK focused on plain facts; your representative can cite CFR/SSR/POMS separately.
+        <div class="summary-tabs" role="tablist" aria-label="Summary view">
+          <button type="button" class="summary-tab active" data-summary-tab="checklist" role="tab" aria-selected="true">Checklist &amp; Gather</button>
+          <button type="button" class="summary-tab" data-summary-tab="draft" role="tab" aria-selected="false">SSA-3441-BK Draft</button>
         </div>
 
-        <div id="flagsContainer" style="max-height:240px;overflow:auto;-webkit-overflow-scrolling:touch;"></div>
-
-        <div class="toolbar" style="margin-top:8px;">
-          <button type="button" id="copyRepBtn">Copy Rep Notes</button>
-          <button type="button" id="copyPacketBtn">Copy Full Packet</button>
-          <button type="button" id="resetBtn" class="ghost">Start Over</button>
+        <div id="summaryChecklistPane">
+          <div class="callout warn" style="margin:0 0 10px;">
+            <strong>Plain Facts Only on SSA Forms:</strong> Keep SSA-3441-BK simple; share CFR/SSR/POMS cites with your rep separately.
+          </div>
+          <div id="flagsContainer"></div>
+          <div class="toolbar" style="margin-top:10px;">
+            <button type="button" id="copyRepBtn">Copy Rep Notes</button>
+            <button type="button" id="copyPacketBtn">Copy Full Packet</button>
+            <button type="button" id="resetBtn" class="ghost">Start Over</button>
+          </div>
         </div>
-      </div>
 
-      <div class="card">
-        <div class="draft-meta">
-          <h3 style="margin:0;font-size:14px;color:var(--text);">Plain-Facts Draft (SSA-3441-BK)</h3>
-          <span id="draftModeLabel">Generated</span>
-        </div>
-        <textarea class="draft-box" id="plainFactsDraft" placeholder="Plain-facts summary for SSA-3441-BK..."></textarea>
-        <div class="draft-print-mirror" id="plainFactsPrintMirror" style="display:none;"></div>
-        <div class="toolbar" style="margin-top:8px;">
-          <button type="button" class="primary" id="copyDraftBtn">Copy Draft</button>
-          <button type="button" id="resetDraftBtn" class="ghost">Reset Draft</button>
-          <button type="button" id="printBtn">Print / Save PDF</button>
+        <div id="summaryDraftPane" style="display:none;">
+          <div class="draft-meta">
+            <h3 style="margin:0;font-size:14px;color:var(--text);">Plain-Facts Draft (SSA-3441-BK)</h3>
+            <span id="draftModeLabel">Generated</span>
+          </div>
+          <div id="draftStaleBar" class="draft-stale-bar" style="display:none;">
+            <span>Flags changed since your last edit.</span>
+            <button type="button" id="appendNewLinesBtn" style="padding:4px 8px;font-size:11.5px;">Append new lines</button>
+          </div>
+          <textarea class="draft-box" id="plainFactsDraft" style="min-height:170px;" placeholder="Plain-facts summary for SSA-3441-BK..."></textarea>
+          <div class="draft-print-mirror" id="plainFactsPrintMirror" style="display:none;"></div>
+          <div class="toolbar" style="margin-top:8px;">
+            <button type="button" class="primary" id="copyDraftBtn">Copy Draft</button>
+            <button type="button" id="resetDraftBtn" class="ghost">Reset Draft</button>
+            <button type="button" id="printBtn">Print / Save PDF</button>
+          </div>
         </div>
       </div>
     </aside>
@@ -639,25 +705,40 @@
       for (const p of SCAN_PATTERNS) {
         const re = p.re;
         re.lastIndex = 0;
-        let matched = false;
+        let matched = null;
         let m;
         while ((m = re.exec(normalized)) !== null) {
           const prefix = normalized.slice(Math.max(0, m.index - 24), m.index);
           if (!NEGATION_PREFIX_RE.test(prefix)) {
-            matched = true;
+            const start = Math.max(0, m.index - 28);
+            const end = Math.min(normalized.length, m.index + m[0].length + 28);
+            matched = {
+              before: (start > 0 ? '…' : '') + normalized.slice(start, m.index),
+              match: m[0],
+              after: normalized.slice(m.index + m[0].length, end) + (end < normalized.length ? '…' : '')
+            };
             break;
           }
           if (m[0].length === 0) re.lastIndex++;
         }
-        if (matched) hits.push(p);
+        if (matched) hits.push({ ...p, snippet: matched });
       }
       return hits;
     }
 
     function renderScannerChipsHtml(hits) {
       if (!hits.length) return '<span style="font-size:12px;color:var(--text-soft);">No trigger phrases matched yet.</span>';
-      return `<span style="font-size:12px;color:var(--text-muted);align-self:center;">${hits.length} match(es):</span>` +
-        hits.map((h) => `<button type="button" class="match-chip" data-toggle-rule="${h.key}" title="Toggle in checklist">${state.checks[h.key] ? '✓ ' : '+ '}${h.label}</button>`).join('');
+      return `<div style="width:100%;display:grid;gap:6px;">
+        <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+          <span style="font-size:12px;color:var(--text-muted);">${hits.length} match(es):</span>
+          ${hits.map((h) => `<button type="button" class="match-chip" data-toggle-rule="${h.key}" title="Toggle in checklist">${state.checks[h.key] ? '✓ ' : '+ '}${h.label}</button>`).join('')}
+        </div>
+        ${hits.filter((h) => h.snippet).map((h) => `
+          <div class="scanner-snippet">
+            <strong>${h.label}:</strong> ${escapeHtmlText(h.snippet.before)}<mark>${escapeHtmlText(h.snippet.match)}</mark>${escapeHtmlText(h.snippet.after)}
+          </div>
+        `).join('')}
+      </div>`;
     }
 
     const debouncedScan = (() => {
@@ -973,13 +1054,16 @@
 
       const generated = buildPlainFactsDraft(flagged);
       const currentIds = flagged.map((r) => r.id).join(',');
+      const staleBar = $('draftStaleBar');
       if (DRAFT_STATE.customText !== null) {
         $('plainFactsDraft').value = DRAFT_STATE.customText;
         const stale = DRAFT_STATE.baseFlagIds !== null && DRAFT_STATE.baseFlagIds !== currentIds;
         $('draftModeLabel').textContent = stale ? 'Edited (flags changed)' : 'Edited locally';
+        if (staleBar) staleBar.style.display = stale ? 'flex' : 'none';
       } else {
         $('plainFactsDraft').value = generated;
         $('draftModeLabel').textContent = flagged.length ? 'Generated' : 'Preview';
+        if (staleBar) staleBar.style.display = 'none';
       }
       const mirror = $('plainFactsPrintMirror');
       if (mirror) mirror.textContent = $('plainFactsDraft').value;
@@ -1310,6 +1394,31 @@
     }
 
     $('copyPacketBtn').addEventListener('click', copyFullPacket);
+    document.querySelectorAll('[data-summary-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tab = btn.dataset.summaryTab;
+        document.querySelectorAll('[data-summary-tab]').forEach((b) => {
+          const active = b.dataset.summaryTab === tab;
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-selected', String(active));
+        });
+        $('summaryChecklistPane').style.display = tab === 'checklist' ? '' : 'none';
+        $('summaryDraftPane').style.display = tab === 'draft' ? '' : 'none';
+      });
+    });
+
+    $('appendNewLinesBtn')?.addEventListener('click', () => {
+      const flagged = getFlaggedRules();
+      const baseSet = new Set((DRAFT_STATE.baseFlagIds || '').split(',').filter(Boolean));
+      const newLines = flagged.filter((r) => !baseSet.has(r.id)).map((r) => `• ${r.plainFact}`);
+      if (!newLines.length) return showToast('No new lines to append');
+      const cur = (DRAFT_STATE.customText || '').trimEnd();
+      DRAFT_STATE.customText = (cur ? cur + '\n' : '') + newLines.join('\n');
+      DRAFT_STATE.baseFlagIds = flagged.map((r) => r.id).join(',');
+      renderSummary();
+      showToast(`Appended ${newLines.length} line(s)`);
+    });
+
     $('copyDraftBtn').addEventListener('click', () => copyToClipboard($('plainFactsDraft').value, 'Copied plain-facts draft'));
     $('plainFactsDraft').addEventListener('input', (e) => { DRAFT_STATE.customText = e.target.value; DRAFT_STATE.baseFlagIds = getFlaggedRules().map((r) => r.id).join(','); $('draftModeLabel').textContent = 'Edited locally'; });
     $('resetDraftBtn').addEventListener('click', () => { DRAFT_STATE.customText = null; DRAFT_STATE.baseFlagIds = null; renderSummary(); showToast('Draft synced'); });
