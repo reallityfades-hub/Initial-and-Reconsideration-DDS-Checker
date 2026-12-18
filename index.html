@@ -578,19 +578,21 @@
       notes: ''
     };
 
+    const $ = (id) => document.getElementById(id);
+    const TIER_LABELS = Object.freeze({ verify: 'Verify First', check: 'Check File', note: 'Worth Mentioning' });
+    const TIER_RANK = Object.freeze({ verify: 0, check: 1, note: 2 });
+    const DRAFT_STATE = { customText: null };
+
     function escapeHtmlText(str) {
       return String(str || '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;');
     }
-    const $ = (id) => document.getElementById(id);
-    const TIER_LABELS = Object.freeze({ verify: 'Verify First', check: 'Check File', note: 'Worth Mentioning' });
-    const TIER_RANK = Object.freeze({ verify: 0, check: 1, note: 2 });
-    const DRAFT_STATE = { customText: null };
 
     function showToast(msg) {
       const el = $('toast');
+      if (!el) return;
       el.textContent = msg;
       el.classList.add('show');
       clearTimeout(showToast._t);
@@ -629,7 +631,6 @@
           renderSummary();
           const chips = $('scannerChips');
           if (chips) chips.innerHTML = renderScannerChipsHtml(state.scannerHits);
-          }
         }, 180);
       };
     })();
@@ -727,7 +728,7 @@
 
     function renderStepPanel() {
       const yr = $('rateYear').value;
-      const t = THRESHOLDS[yr];
+      const t = THRESHOLDS[yr] || THRESHOLDS[2027];
       const sga = state.blind ? t.sgaBlind : t.sgaNonBlind;
       const panel = $('stepPanel');
 
@@ -1023,6 +1024,7 @@
       `).join('');
       const dlg = $('testCasesDialog');
       $('testModalBackdrop').style.display = 'block';
+      dlg.style.display = 'block';
       try { if (!dlg.open) dlg.showModal(); } catch (_) { dlg.setAttribute('open', ''); }
       runSelfTests();
     }
@@ -1031,6 +1033,7 @@
       const dlg = $('testCasesDialog');
       try { if (dlg.open) dlg.close(); } catch (_) {}
       dlg.removeAttribute('open');
+      dlg.style.display = 'none';
       $('testModalBackdrop').style.display = 'none';
     }
 
@@ -1080,8 +1083,8 @@
 
     $('stepPanel').addEventListener('change', (e) => {
       const t = e.target;
-      if (t.name === 'track') { state.track = t.value; renderAll(); }
-      else if (t.name === 'stage') { state.stage = t.value; renderAll(); }
+      if (t.name === 'track') { state.track = t.value; invalidateActiveCache(); renderAll(); }
+      else if (t.name === 'stage') { state.stage = t.value; invalidateActiveCache(); renderAll(); }
       else if (t.id === 'blindCheck') { state.blind = t.checked; renderAll(); }
       else if (t.name === 'workIssue') { state.workIssue = t.value; renderAll(); }
       else if (t.dataset.rule) {
