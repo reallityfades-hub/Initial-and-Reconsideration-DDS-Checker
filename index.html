@@ -1,3 +1,259 @@
+
+New chat
+Library
+Images
+Scheduled
+Customize
+
+More
+New notebook
+DLI Calculator UI Redesign
+SSDI Hearing Waiver
+SSDI Cessation UI State
+Retirement Calculator Improvements
+Fixing SSA PIA Calculator
+GitHub DLI Calculator Error
+SSDI DLI Spreadsheet Calculator
+Spreadsheet Styling Guide
+Interpreting Femoral Asymmetry
+ALJ Hearing Appeal Policy Guide
+The Workers' Comp Reality
+Plavix and Hemoglobin Drop
+Finding Auto Enforce
+Navigating SSA Bureaucracy
+Brand Style Setup
+SSI Spousal Deeming Explanation
+Weather Streamer Critique
+Fraction Solution Guide
+Orthopedic EKG Meme
+Spine MRI Review
+Workers' Comp Settlement & SSDI
+Conversation with Gemini
+can anything be improved in other sections?
+
+Yes—several sections outside the Test Cases modal have concrete polish or correctness gaps in appeal-dds-checker-v12.html:
+
+1. Notice Scanner (Step 5)
+First-match-only per pattern: scanNoticeText() calls p.re.exec(normalized) once per pattern, so if a negated phrase appears first (e.g., "no missing records, though neurology records were not received"), the negation guard skips the entire pattern instead of checking later matches.
+
+Negation window & case sensitivity: NEGATION_PREFIX_RE looks back 24 characters and skips a match if a negation precedes it—useful for simple phrases, though it can miss longer clauses or over-skip compound sentences.
+
+2. Step 1 / SGA & Work Rules (Step 2)
+SSI Child gating on workIssue: The radio grid gets .gated (pointer-events: none; opacity: 0.45), which visually disables it, but state.workIssue isn't cleared/ignored for SSI_CHILD if a user had previously selected subsidy_or_irwe on an adult track (which would still append the subsidy line in buildPlainFactsDraft()).
+
+Child SSI vs. adult rules: missing_pdd_explanation and listings_skipped_or_combo stay active for SSI_CHILD, which is fine for issue-spotting, though the copy doesn't distinguish Title XVI child listings/domains from adult Step 3/5 phrasing.
+
+3. Summary & Draft Sync (Right Rail)
+Manual draft vs. live edits: Once a user edits #plainFactsDraft, DRAFT_STATE.customText locks it so toggling rules or scanner chips won't update it—good for preserving edits, though there's no subtle cue showing which new flags arrived since the last sync.
+
+Gated checks badge: trackSummary shows (N gated) when hidden checks exist, which is helpful, but clicking or hovering doesn't explain which rules are hidden or offer a one-click clear.
+
+4. Handoff & Accessibility
+Print/PDF output: window.print() hides .toolbar, which is clean, but #plainFactsDraft uses a <textarea> that can clip long text in some browsers unless expanded or mirrored for print.
+
+Modal focus & Escape: #testCasesDialog uses a custom backdrop + display: block fallback, so wiring a keydown Escape handler (and returning focus to #openTestCasesBtn on close) makes keyboard dismissal reliable across webviews.
+
+If you want, I can fold these fixes into a v13 build—which one matters most for your testers right now?
+
+fold all fixes into v13
+
+Your HTML file is ready
+
+HTML icon
+appeal-dds-checker-v13
+ HTML 
+Folded all of those improvements into appeal-dds-checker-v13.html:
+
+Scanner multi-match check: scanNoticeText() now iterates all matches per pattern instead of stopping at the first match, so an earlier negated phrase won't mask a real trigger later in the text.
+
+Child SSI work-issue gating: Added getEffectiveWorkIssue() so switching to SSI_CHILD ignores/omits any prior adult subsidy_or_irwe selection from the draft and Step 2 UI.
+
+Draft staleness indicator: Tracks the baseline flagged rule IDs when a user edits #plainFactsDraft and labels it Edited (flags changed) if rules change afterward.
+
+One-click gated-check cleanup: Added an inline (N gated — clear) button in #trackSummary to drop checks hidden by the current track/stage.
+
+Modal & print polish: Added Escape key dismissal with focus return to #openTestCasesBtn on the Test Cases dialog, plus a print-only mirror (#plainFactsPrintMirror) so long drafts don't clip in print/PDF output.
+
+what about section 3?
+
+In appeal-dds-checker-v13.html, Section 3 (3. Evidence & Listings, which renders renderRuleCheckboxes(3)) is actually pretty solid for gating, though there are a few practical things you could tighten:
+
+Rule ordering & clarity: missing_treating_records, ce_over_treating, listings_skipped_or_combo, and recon_rubber_stamp (only when stage === 'recon') all show up in one grid—fine as-is, though adding a one-line helper note above the cards on Step 3 could remind testers that recon_rubber_stamp only appears on Reconsideration denials.
+
+Child SSI vs. adult phrasing: listings_skipped_or_combo is shared across SSDI, SSI_ADULT, and SSI_CHILD, and its subtitle says Listings • Verify First—for SSI_CHILD, noting functional equivalence / the six child domains in the subtitle or repQ makes the step feel more tailored.
+
+Duplicate-signal overlap with Step 5: Both Step 3 (missing_treating_records, ce_over_treating) and Step 5 (missing_pdd_explanation) can be toggled from the notice scanner chips, which works, though testers sometimes wonder why a scanner hit jumps them to a rule that lives on Step 3 instead of Step 5.
+
+No "none of these / unsure" cue: If a user doesn't have their Exhibit List yet, the checkboxes don't explicitly nudge them to check missing_pdd_explanation on Step 5 before deciding on Step 3 items.   
+appeal-dds-checker-v13.html
+
+add those changes
+
+Your HTML file is ready
+
+HTML icon
+appeal-dds-checker-v14
+ HTML 
+Updated appeal-dds-checker-v14.html with those Section 3 polish changes:
+
+Step 3 helper & Exhibit List nudge: Added a callout above the Step 3 checkboxes reminding testers about Reconsideration-only gating and providing a direct jump link to Step 5 (Notice Scanner) if they don't have the Exhibit List yet.
+
+Child SSI listings label: Tailored the listings_skipped_or_combo card subtitle to Listings / 6 Child Domains when SSI_CHILD is selected.
+
+Panel step navigation: Wired [data-step] clicks inside #stepPanel so the inline Step 5 jump link navigates cleanly.
+
+the code broke
+
+Your HTML file is ready 
+
+HTML icon
+appeal-dds-checker-v15
+ HTML 
+Fixed and saved as appeal-dds-checker-v15.html:
+
+Normalized the curly apostrophe in the Step 3 callout (Don't) to a plain ASCII apostrophe so encoding/copying can't trip up parsers.
+
+Reset DRAFT_STATE.baseFlagIds = null in both applyTestCase() and resetBtn so stale-draft badges don't carry over across test cases or resets.
+
+Verified script brace, parenthesis, and backtick balance before writing the file.
+
+is there anything else that could be improved or more efficienct?
+
+A few things in appeal-dds-checker-v15.html can still be tightened for runtime efficiency and maintenance:
+
+Full re-renders on small toggles: Clicking a Stepper tab, changing track/stage/blind, or toggling a scanner chip calls renderAll(), which rebuilds #stepPanel innerHTML every time. For track/stage/blind, updating only the affected cards or keeping renderAll() only when rule visibility actually changes cuts unnecessary DOM churn.
+
+Duplicate document click listeners: The gated-check clear handler attaches a global document.addEventListener('click', ...) instead of delegating inside #trackSummary or #flagsContainer.
+
+Regex allocation in scanNoticeText(): Every keystroke (after the 180ms debounce) constructs new RegExp(p.re.source, flags) for every pattern. Pre-compiling the global RegExp once in SCAN_PATTERNS (and resetting re.lastIndex = 0 per scan) avoids repeated allocations.
+
+Test-case & rule lookup efficiency: TEST_CASES and RULES are small enough that linear scans are instant, though a single RULES_BY_ID map makes evaluateRulesForFixture() and getFlaggedRules() cleaner to read.
+
+Draft sync on notesInput: Typing in #notesInput updates #plainFactsDraft directly when DRAFT_STATE.customText === null, but doesn't refresh #plainFactsPrintMirror, so printing right after typing notes can lag behind the textarea.
+
+
+appeal-dds-checker-v15.html
+Want me to apply these efficiency cleanups into a v16 file?
+
+yes but i also mean efficient to a claimant when checking
+
+From a claimant's perspective—especially someone who is exhausted, dealing with brain fog, or reading a confusing denial letter—the biggest efficiency gains are about cutting cognitive load and wasted clicks:
+
+Start from the notice, not a blank 6-step walk: Let claimants paste their denial/exhibit text first (or pick a "Quick Check: I only have my denial letter" mode) so the tool pre-selects likely issues instead of making them guess through Steps 1–4 before seeing what matches.
+
+Plain-English "What this actually means" cards: Keep CFR/SSR/POMS citations tucked behind a toggle or in Rep Notes by default, and put one calm, concrete sentence on each card explaining what to look for on the actual notice (for example, whether a clinic name is missing from the Exhibit List).
+
+Smart "Not sure / Don't have the file" shortcuts: A single checkbox like "I haven't received my Exhibit List or explanation yet" that automatically flags the file-request gap and surfaces the exact next ask (requesting the file/exhibit list) without forcing manual hops to Step 5.
+
+One-tap "What to gather next" checklist: Group flagged items into a tiny, actionable gathering list (e.g., Call X clinic for records, List work accommodations/dates, Note symptom flare-ups) instead of only showing representative-facing audit questions.
+
+Fewer redundant steps for SSI Child & non-working claimants: Skip or collapse SGA/work-history prompts automatically when SSI_CHILD is chosen or when the claimant indicates they haven't worked recently, rather than showing disabled/faded cards.
+
+Clearer appeal-window & draft reassurance: Show the 60-day appeal framing calmly alongside a reminder that the draft is a starting point they can trim—not a rigid legal script—so they don't stall trying to sound "official."
+
+Would you like to fold both the claimant-workflow upgrades and the code-efficiency cleanups into a v16 build?
+
+ysz
+
+Your HTML file is ready
+
+HTML icon
+appeal-dds-checker-v16
+ HTML 
+Folded both the claimant-workflow improvements and the code-efficiency cleanups into appeal-dds-checker-v16.html:
+
+Faster claimant entry points: Added Scan Notice First and I Don't Have My File Yet buttons on Step 0 so claimants can jump straight to the scanner or auto-flag missing_pdd_explanation without walking through every step first.
+
+"What to gather next" cards: Replaced the dense right-rail audit questions with plain-English gathering steps per flagged rule, tucking the representative prompt and CFR/SSR/POMS citation behind a <details> disclosure.
+
+Precompiled scanner & lookup map: Added RULES_BY_ID and precompiled global regexes on SCAN_PATTERNS (resetting lastIndex per scan) to avoid per-keystroke regex allocations.
+
+Print mirror sync: Kept #plainFactsPrintMirror updated while typing in #notesInput so print/PDF exports don't lag behind manual notes.
+
+what changes did it make?
+
+In appeal-dds-checker-v16.html, the changes fall into two buckets:
+
+Claimant workflow & UI
+
+Faster entry on Step 0: Added a Faster Path callout with Scan Notice First (jumps to step 4) and I Don't Have My File Yet (checks missing_pdd_explanation and opens step 4).
+
+Gathering-first cards in the summary: Replaced the right-rail audit questions with per-rule gatherTips (what to pull or jot down next) and tucked repQ plus policyRef inside a collapsible <details> block.
+
+Empty-state nudge: Updated the zero-flag message to point toward scanning a notice or checking items on the left.
+
+Code & state efficiency
+
+Precompiled scanner regexes & lookup map: Added RULES_BY_ID and switched SCAN_PATTERNS to global regexes with plainHint and gather metadata; scanNoticeText() resets re.lastIndex = 0 per scan instead of allocating a new RegExp() every time.
+
+Print-mirror sync on notes: Typing in #notesInput now updates #plainFactsPrintMirror alongside #plainFactsDraft when the draft hasn't been manually overridden.   
+appeal-dds-checker-v16.html
+
+can you leave off "rubber stamp denial" as a test case and reword it? DDS doesnt rubber stamp people.
+
+Fair point—updated and saved as appeal-dds-checker-v17.html .
+
+HTML icon
+appeal-dds-checker-v17
+ HTML 
+HTML icon
+appeal-dds-checker-v17
+ HTML 
+HTML icon
+appeal-dds-checker-v17
+ HTML 
+Test case renamed: Swapped tc_recon_rubber_stamp to tc_recon_new_evidence_review (SSDI Reconsideration — Updated Records & Symptom Review) with a note focused on confirming how new reconsideration records were weighed .
+
+Rule & draft wording: Reworded recon_rubber_stamp to "Reconsideration outcome mirrors initial rationale on updated file" and updated its plainFact draft line so the phrasing stays grounded and accurate .
+
+could we add something for veterans also applying for ssdi? or will this work no matter what?
+
+It works for veterans as-is, because the core 5-step sequential evaluation, evidence rules, RFC, and appeal deadlines apply to veterans the same as anyone else. However, veterans have a few distinct SSA rules and friction points that are easy to miss if the checker doesn't mention them:
+
+100% P&T VA Rating (Expedited Processing): Veterans with a VA 100% Permanent & Total (P&T) rating (and Wounded Warriors injured on active duty on or after Oct 1, 2001) qualify for expedited SSA processing—worth flagging if it wasn't applied.
+
+VA Rating Isn't Binding on SSA: A common confusion for veterans is thinking a 100% VA rating automatically guarantees SSDI approval. Under 20 CFR 404.1504 / 416.904 (for claims filed on or after March 27, 2017), SSA doesn't adopt other agencies' disability decisions—but DDS still has to consider all the underlying VA medical evidence (C&P exams, VA treatment notes, rating decision rationales' underlying records).
+
+Missing VA / Military Records: DoD/VA records (like C&P exams or VA clinic notes from another VISN) can be missing or delayed on the Exhibit List, which fits right next to missing_treating_records.
+
+Military Work & Step 4/5 Transferability: Some denials misclassify military duties or skills when evaluating Past Relevant Work (PRW) or transferable skills.
+
+Clean way to add it without cluttering the tool:
+
+Add a single optional checkbox on Step 1 (Claim & Stage): "Veteran / VA disability claim applies" (off by default, so non-veterans never see extra questions).
+
+When checked, gate in 1–2 lightweight rules (e.g., VA rating/100% P&T expedited flag or underlying VA medical evidence not addressed and VA/DoD records missing from Exhibit List) plus a one-line plain-language note explaining that VA ratings aren't binding, only the underlying medical records.
+
+Add a brief scanner trigger for VA rating / C&P exam / Department of Veterans Affairs.
+
+Want me to add that optional veteran toggle into appeal-dds-checker-v18.html?
+
+yes
+
+Your HTML file is ready
+
+HTML icon
+appeal-dds-checker-v18
+ HTML 
+Added the optional veteran workflow to appeal-dds-checker-v18.html while keeping it hidden by default for non-veterans:
+
+Step 1 toggle & plain-language note: Added a "Veteran / VA disability claim applies" checkbox next to Statutory Blindness. When checked, it displays a short note clarifying that VA ratings aren't binding on SSA (for claims filed on/after 2017-03-27), while reminding claimants that DDS still must review underlying VA medical records/C&P exams and apply any 100% P&T or Wounded Warrior expedited flag.
+
+Two gated veteran rules (Step 3): Added va_evidence_not_addressed (20 CFR 404.1504 / 416.904, POMS DI 11005.006 / DI 23022.001) and missing_va_dod_records (20 CFR 404.1512 / 416.912, POMS DI 22505.001), along with matching gatherTips in the right-rail summary.
+
+Notice scanner trigger: Added a VA / C&P mention pattern matching VA rating, C&P exam, Department of Veterans Affairs, 100% P&T, and permanent and total.
+
+Persistence & self-test: Wired veteran into state, getActiveRules() caching, localStorage save/load, reset, and added the tc_veteran_va_records test case (SSDI Veteran — 100% P&T & Missing VA/C&P Records).
+
+
+
+
+
+
+
+Gemini is AI and can make mistakes.
+
+Analyzing
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -538,6 +794,32 @@
         policyRef: '20 CFR 404.904 / 416.1404 • POMS DI 27501.005',
         repQ: 'Request full electronic folder and personalized disability explanation via SSA-3288.',
         plainFact: 'I requested my case file so my representative can verify what evidence and worksheets were reviewed.'
+      },
+      {
+        id: 'va_evidence_not_addressed',
+        step: 3,
+        section: 'Veteran / VA Evidence',
+        title: 'VA C&P exams or underlying VA medical records not addressed (or 100% P&T flag missed)',
+        severity: 'check',
+        tracks: ['SSDI', 'SSI_ADULT'],
+        requireRecon: false,
+        requireVeteran: true,
+        policyRef: '20 CFR 404.1504 / 416.904 • POMS DI 11005.006 / DI 23022.001',
+        repQ: 'Verify VA rating decision is not treated as binding (claims on/after 2017-03-27), confirm underlying VA medical/C&P records were evaluated, and check 100% P&T or Wounded Warrior expedited processing flag.',
+        plainFact: 'I included VA medical records and exams in my claim and want to confirm they were reviewed alongside my other records, and that any 100% P&T expedited flag was applied.'
+      },
+      {
+        id: 'missing_va_dod_records',
+        step: 3,
+        section: 'Veteran / VA Records',
+        title: 'Missing VA clinic, C&P exam, or DoD/military treatment records',
+        severity: 'verify',
+        tracks: ['SSDI', 'SSI_ADULT'],
+        requireRecon: false,
+        requireVeteran: true,
+        policyRef: '20 CFR 404.1512 / 416.912 • POMS DI 22505.001',
+        repQ: 'Cross-check the Exhibit List for all VA medical centers (including other VISNs), C&P exams, and military/DoD treatment records.',
+        plainFact: 'Some of my VA clinic notes, C&P exam reports, or military treatment records appear missing from the decision.'
       }
     ]);
 
@@ -546,7 +828,8 @@
       { key: 'missing_treating_records', label: 'Missing records', plainHint: 'Check whether a clinic or hospital name is missing from the Exhibit List.', gather: 'List every clinic/hospital from your application and request the Exhibit List.', re: /\b(not\s+received|failed\s+to\s+respond|no\s+evidence\s+from|missing\s+records)\b/gi },
       { key: 'ce_over_treating', label: 'CE reliance', plainHint: 'A short exam may have been given more weight than your regular doctors.', gather: 'Gather recent visit notes and treatment summaries from your regular providers.', re: /\b(consultative\s+exam|ce\s+report|purchased\s+exam)\b/gi },
       { key: 'symptoms_ssr_16_3p', label: 'Symptom / ADL framing', plainHint: 'Brief clinic visits can miss flare-ups, fatigue, and medication side effects.', gather: 'Jot down a few concrete examples of bad days, rest breaks, and side effects.', re: /\b(activities\s+of\s+daily\s+living|conservative\s+treatment|normal\s+gait)\b/gi },
-      { key: 'missing_pdd_explanation', label: 'Explanation / file gap', plainHint: 'The notice may not explain which records or worksheets were reviewed.', gather: 'Request the full electronic folder and explanation (SSA-3288).', re: /\b(explanation\s+of\s+determination|exhibit\s+list|incomplete\s+file)\b/gi }
+      { key: 'missing_pdd_explanation', label: 'Explanation / file gap', plainHint: 'The notice may not explain which records or worksheets were reviewed.', gather: 'Request the full electronic folder and explanation (SSA-3288).', re: /\b(explanation\s+of\s+determination|exhibit\s+list|incomplete\s+file)\b/gi },
+      { key: 'va_evidence_not_addressed', label: 'VA / C&P mention', plainHint: 'SSA does not adopt VA ratings, but DDS must still review underlying VA medical evidence.', gather: 'Save your VA rating letter and gather the underlying C&P exam and VA clinic notes.', re: /\b(va\s+rating|c\s*&\s*p\s+exam|department\s+of\s+veterans\s+affairs|100%\s*p\s*&\s*t|permanent\s+and\s+total)\b/gi }
     ];
 
     const APPEAL_GUIDE_HTML = `
@@ -574,6 +857,7 @@
       track: 'SSDI',
       stage: 'initial',
       blind: false,
+      veteran: false,
       workIssue: 'none',
       checks: {},
       noticeText: '',
@@ -649,11 +933,12 @@
     let _activeCache = { key: '', rules: null };
     function invalidateActiveCache() { _activeCache = { key: '', rules: null }; }
     function getActiveRules() {
-      const key = `${state.track}|${state.stage}`;
+      const key = `${state.track}|${state.stage}|${state.veteran ? '1' : '0'}`;
       if (_activeCache.key === key && _activeCache.rules) return _activeCache.rules;
       const rules = RULES.filter((r) => {
         if (!r.tracks.includes(state.track)) return false;
         if (r.requireRecon && state.stage !== 'recon') return false;
+        if (r.requireVeteran && !state.veteran) return false;
         return true;
       });
       _activeCache = { key, rules };
@@ -675,7 +960,7 @@
 
     function evaluateRulesForFixture(tc) {
       const activeIds = new Set(
-        RULES.filter((r) => r.tracks.includes(tc.track) && (!r.requireRecon || tc.stage === 'recon')).map((r) => r.id)
+        RULES.filter((r) => r.tracks.includes(tc.track) && (!r.requireRecon || tc.stage === 'recon') && (!r.requireVeteran || Boolean(tc.veteran))).map((r) => r.id)
       );
       const merged = { ...tc.checks };
       for (const h of scanNoticeText(tc.noticeText)) merged[h.key] = true;
@@ -783,10 +1068,17 @@
               </label>
             `).join('')}
           </div>
-          <label class="option-card ${state.blind ? 'selected' : ''}">
-            <input type="checkbox" id="blindCheck" ${state.blind ? 'checked' : ''} />
-            <span><span class="option-title">Statutory Blindness applies</span><span class="option-sub">Title II/SSDI blind SGA ($2,830 in 2026; $2,950 in 2027); SSI uses non-blind SGA.</span></span>
-          </label>
+          <div class="option-grid" style="margin-bottom:10px;">
+            <label class="option-card ${state.blind ? 'selected' : ''}">
+              <input type="checkbox" id="blindCheck" ${state.blind ? 'checked' : ''} />
+              <span><span class="option-title">Statutory Blindness applies</span><span class="option-sub">Title II/SSDI blind SGA ($2,830 in 2026; $2,950 in 2027); SSI uses non-blind SGA.</span></span>
+            </label>
+            <label class="option-card ${state.veteran ? 'selected' : ''}">
+              <input type="checkbox" id="veteranCheck" ${state.veteran ? 'checked' : ''} />
+              <span><span class="option-title">Veteran / VA disability claim applies</span><span class="option-sub">Unlocks VA/DoD record checks and 100% P&amp;T expedited flag reminder.</span></span>
+            </label>
+          </div>
+          ${state.veteran ? `<div class="callout"><strong>Veteran Note:</strong> VA ratings aren't binding on SSA (for claims filed on/after 2017-03-27), but DDS still must review your <strong>underlying VA medical records and C&amp;P exams</strong>. If you have a <strong>100% P&amp;T</strong> rating (or Wounded Warrior status), confirm expedited processing was flagged.</div>` : ''}
           <div class="callout" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
             <div>
               <strong>Faster Path:</strong> Have your denial letter or Exhibit List handy? Scan it first to pre-spot issues, or flag a missing file right away.
@@ -914,7 +1206,9 @@
         symptoms_ssr_16_3p: 'Jot down concrete examples of bad days, rest breaks, and medication side effects.',
         rfc_omitted_limits: 'Track off-task time, lying-down needs, or missed days in a short log.',
         prw_error_or_grid: 'Write a 1-line summary of your actual past job duties and physical/mental demands.',
-        missing_pdd_explanation: 'Request the full electronic folder and explanation (SSA-3288).'
+        missing_pdd_explanation: 'Request the full electronic folder and explanation (SSA-3288).',
+        va_evidence_not_addressed: 'Save your VA rating letter and highlight the underlying C&P exams and VA clinic notes.',
+        missing_va_dod_records: 'List every VA medical center (including other VISNs) and DoD clinic missing from the Exhibit List.'
       };
       $('flagsContainer').innerHTML = flagged.length
         ? flagged.map((r) => `
@@ -1044,6 +1338,20 @@
         noticeText: '',
         notes: 'Check 5-year lookback; verify filing date (pre/post 2017-03-27) and CE supportability/consistency explanation.',
         expectExactFlags: 2
+      },
+      {
+        id: 'tc_veteran_va_records',
+        name: 'SSDI Veteran — 100% P&T & Missing VA/C&P Records',
+        year: '2027',
+        track: 'SSDI',
+        stage: 'initial',
+        blind: false,
+        veteran: true,
+        workIssue: 'none',
+        checks: { missing_va_dod_records: true },
+        noticeText: 'VA rating noted; C&P exam reviewed.',
+        notes: 'Confirm 100% P&T expedited flag and missing VISN clinic notes.',
+        expectExactFlags: 2
       }
     ];
 
@@ -1051,7 +1359,8 @@
       if (tc.year) $('rateYear').value = tc.year;
       state.track = tc.track;
       state.stage = tc.stage;
-      state.blind = tc.blind;
+      state.blind = Boolean(tc.blind);
+      state.veteran = Boolean(tc.veteran);
       state.workIssue = tc.workIssue;
       state.checks = { ...tc.checks };
       state.noticeText = tc.noticeText;
@@ -1153,6 +1462,7 @@
       if (t.name === 'track') { state.track = t.value; invalidateActiveCache(); renderAll(); }
       else if (t.name === 'stage') { state.stage = t.value; invalidateActiveCache(); renderAll(); }
       else if (t.id === 'blindCheck') { state.blind = t.checked; renderAll(); }
+      else if (t.id === 'veteranCheck') { state.veteran = t.checked; invalidateActiveCache(); renderAll(); }
       else if (t.name === 'workIssue') { state.workIssue = t.value; renderAll(); }
       else if (t.dataset.rule) {
         state.checks[t.dataset.rule] = t.checked;
@@ -1263,7 +1573,7 @@
 
     $('saveSnapshotBtn').addEventListener('click', () => {
       const ok = writeStorageJson(STORAGE_KEY, {
-        year: $('rateYear').value, track: state.track, stage: state.stage, blind: state.blind,
+        year: $('rateYear').value, track: state.track, stage: state.stage, blind: state.blind, veteran: state.veteran,
         workIssue: state.workIssue, checks: state.checks, notes: state.notes
       });
       showToast(ok ? 'Progress saved in this browser' : 'Storage unavailable');
@@ -1281,7 +1591,7 @@
     });
 
 $('resetBtn').addEventListener('click', () => {
-      state.step = 0; state.track = 'SSDI'; state.stage = 'initial'; state.blind = false;
+      state.step = 0; state.track = 'SSDI'; state.stage = 'initial'; state.blind = false; state.veteran = false;
       $('rateYear').value = '2027'; state.workIssue = 'none'; state.checks = {}; state.noticeText = ''; state.scannerHits = []; state.notes = '';
       DRAFT_STATE.customText = null;
       DRAFT_STATE.baseFlagIds = null;
@@ -1297,6 +1607,7 @@ $('resetBtn').addEventListener('click', () => {
       if (saved.track) state.track = saved.track;
       if (saved.stage) state.stage = saved.stage;
       if (typeof saved.blind === 'boolean') state.blind = saved.blind;
+      if (typeof saved.veteran === 'boolean') state.veteran = saved.veteran;
       if (saved.workIssue) state.workIssue = saved.workIssue;
       if (saved.checks && typeof saved.checks === 'object') state.checks = saved.checks;
       if (typeof saved.notes === 'string') state.notes = saved.notes;
