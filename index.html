@@ -628,9 +628,7 @@
           state.scannerHits = scanNoticeText(val);
           renderSummary();
           const chips = $('scannerChips');
-          if (chips) chips.innerHTML = renderScannerChipsHtml(state.scannerHits); match(es):</span>` +
-                state.scannerHits.map((h) => `<button type="button" class="match-chip" data-toggle-rule="${h.key}" title="Toggle in checklist">${state.checks[h.key] ? '✓ ' : '+ '}${h.label}</button>`).join('')
-              : '<span style="font-size:12px;color:var(--text-soft);">No trigger phrases matched yet.</span>';
+          if (chips) chips.innerHTML = renderScannerChipsHtml(state.scannerHits);
           }
         }, 180);
       };
@@ -798,8 +796,6 @@
         const hits = scanNoticeText(state.noticeText);
         state.scannerHits = hits;
         const chipsHtml = renderScannerChipsHtml(hits);
-          ? hits.map((h) => `<span class="match-chip">Suggested: ${h.label}</span>`).join('')
-          : '<span style="font-size:12px;color:var(--text-soft);">No trigger phrases matched yet.</span>';
         panel.innerHTML = `
           <h2>Notice &amp; Exhibit List Scanner</h2>
           <p class="lead">Processed locally in your browser. Remove names, SSNs, and addresses before pasting.</p>
@@ -858,8 +854,10 @@
 
     function renderSummary() {
       const flagged = getFlaggedRules();
+      const activeIds = new Set(getActiveRules().map((r) => r.id));
+      const hiddenCount = Object.entries(state.checks).filter(([k, v]) => v && !activeIds.has(k)).length;
       $('flagCount').textContent = String(flagged.length);
-      $('trackSummary').textContent = `${state.track} • ${state.stage === 'initial' ? 'Initial Denial' : 'Reconsideration Denial'}`;
+      $('trackSummary').textContent = `${state.track} • ${state.stage === 'initial' ? 'Initial Denial' : 'Reconsideration Denial'}${hiddenCount ? ` (${hiddenCount} gated)` : ''}`;
 
       const counts = { verify: 0, check: 0, note: 0 };
       for (const r of flagged) counts[r.severity] = (counts[r.severity] || 0) + 1;
