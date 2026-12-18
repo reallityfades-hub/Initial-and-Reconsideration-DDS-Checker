@@ -646,6 +646,22 @@
         plainFact: 'Some of my VA clinic notes, C&P exam reports, or military treatment records appear missing from the decision.',
         gatherTip: 'List every VA medical center (including other VISNs) and DoD clinic missing from the Exhibit List.',
         coachCheck: 'Verify outside/community-care VA packets, other VISNs, and service treatment records (DoD) against the Exhibit List.'
+      },
+      {
+        id: 'expedited_flag_missing',
+        step: 3,
+        section: 'Veteran / Expedited Flag',
+        title: '100% P&T or Wounded Warrior expedited flag missing or not carried over on appeal',
+        severity: 'verify',
+        tracks: ['SSDI', 'SSI_ADULT'],
+        requireRecon: false,
+        requireVeteran: true,
+        requireExpedited: true,
+        policyRef: 'POMS DI 11005.006 (100% P&T) / DI 11005.003 (Wounded Warriors)',
+        repQ: 'Verify the expedited processing flag (100% P&T or MC-WW / EDCS Wounded Warrior) is active on the current appeal level and not dropped after initial intake.',
+        plainFact: 'I qualify for expedited veteran processing and want to confirm that flag is active on my appeal along with my VA notification letter or service records.',
+        gatherTip: 'Attach your VA 100% P&T notification letter (or active-duty onset records) and confirm the expedited flag on your appeal receipt.',
+        coachCheck: 'Expedited processing speeds up review—it does not guarantee approval—so keep submitting complete medical evidence.'
       }
     ]);
 
@@ -684,6 +700,8 @@
       stage: 'initial',
       blind: false,
       veteran: false,
+      pt100: false,
+      woundedWarrior: false,
       workIssue: 'none',
       checks: {},
       noticeText: '',
@@ -774,12 +792,14 @@
     let _activeCache = { key: '', rules: null };
     function invalidateActiveCache() { _activeCache = { key: '', rules: null }; }
     function getActiveRules() {
-      const key = `${state.track}|${state.stage}|${state.veteran ? '1' : '0'}`;
+      const exp = (state.pt100 || state.woundedWarrior) ? '1' : '0';
+      const key = `${state.track}|${state.stage}|${state.veteran ? '1' : '0'}|${exp}`;
       if (_activeCache.key === key && _activeCache.rules) return _activeCache.rules;
       const rules = RULES.filter((r) => {
         if (!r.tracks.includes(state.track)) return false;
         if (r.requireRecon && state.stage !== 'recon') return false;
         if (r.requireVeteran && !state.veteran) return false;
+        if (r.requireExpedited && !(state.pt100 || state.woundedWarrior)) return false;
         return true;
       });
       _activeCache = { key, rules };
@@ -802,7 +822,7 @@
 
     function evaluateRulesForFixture(tc) {
       const activeIds = new Set(
-        RULES.filter((r) => r.tracks.includes(tc.track) && (!r.requireRecon || tc.stage === 'recon') && (!r.requireVeteran || Boolean(tc.veteran))).map((r) => r.id)
+        RULES.filter((r) => r.tracks.includes(tc.track) && (!r.requireRecon || tc.stage === 'recon') && (!r.requireVeteran || Boolean(tc.veteran)) && (!r.requireExpedited || Boolean(tc.pt100 || tc.woundedWarrior))).map((r) => r.id)
       );
       const merged = { ...tc.checks };
       for (const h of scanNoticeText(tc.noticeText)) merged[h.key] = true;
@@ -920,7 +940,22 @@
               <span><span class="option-title">Veteran / VA disability claim applies</span><span class="option-sub">Unlocks VA/DoD record checks, Coach/Prep notes, and 100% P&amp;T expedited flag reminder.</span></span>
             </label>
           </div>
-          ${state.veteran ? `<div class="callout"><strong>Veteran Note:</strong> VA ratings aren't binding on SSA (for claims filed on/after 2017-03-27), but DDS still must review your <strong>underlying VA medical records and C&amp;P exams</strong>. If you have a <strong>100% P&amp;T</strong> rating (or Wounded Warrior status), confirm expedited processing was flagged.</div>` : ''}
+          ${state.veteran ? `
+          <div class="callout" style="display:grid;gap:10px;">
+            <div>
+              <strong>Veteran Note:</strong> VA ratings aren't binding on SSA (for claims filed on/after 2017-03-27), but DDS still must review your <strong>underlying VA medical records and C&amp;P exams</strong>.
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;">
+              <label class="option-card ${state.pt100 ? 'selected' : ''}" style="background:var(--surface);padding:9px 11px;">
+                <input type="checkbox" id="pt100Check" ${state.pt100 ? 'checked' : ''} />
+                <span><span class="option-title">100% P&amp;T rating</span><span class="option-sub">Expedited processing flag — attach VA award/notification letter.</span></span>
+              </label>
+              <label class="option-card ${state.woundedWarrior ? 'selected' : ''}" style="background:var(--surface);padding:9px 11px;">
+                <input type="checkbox" id="woundedWarriorCheck" ${state.woundedWarrior ? 'checked' : ''} />
+                <span><span class="option-title">Wounded Warrior</span><span class="option-sub">Active-duty disability onset on/after Oct 1, 2001.</span></span>
+              </label>
+            </div>
+          </div>` : ''}
           <div class="callout" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
             <div>
               <strong>Faster Path:</strong> Have your denial letter or Exhibit List handy? Scan it first to pre-spot issues, or flag a missing file right away.
@@ -1195,6 +1230,8 @@
       state.stage = tc.stage;
       state.blind = Boolean(tc.blind);
       state.veteran = Boolean(tc.veteran);
+      state.pt100 = Boolean(tc.pt100);
+      state.woundedWarrior = Boolean(tc.woundedWarrior);
       state.workIssue = tc.workIssue;
       state.checks = { ...tc.checks };
       state.noticeText = tc.noticeText;
@@ -1310,7 +1347,14 @@
       if (t.name === 'track') { state.track = t.value; invalidateActiveCache(); renderAll(); }
       else if (t.name === 'stage') { state.stage = t.value; invalidateActiveCache(); renderAll(); }
       else if (t.id === 'blindCheck') { state.blind = t.checked; renderAll(); }
-      else if (t.id === 'veteranCheck') { state.veteran = t.checked; invalidateActiveCache(); renderAll(); }
+      else if (t.id === 'veteranCheck') {
+        state.veteran = t.checked;
+        if (!state.veteran) { state.pt100 = false; state.woundedWarrior = false; }
+        invalidateActiveCache();
+        renderAll();
+      }
+      else if (t.id === 'pt100Check') { state.pt100 = t.checked; invalidateActiveCache(); renderAll(); }
+      else if (t.id === 'woundedWarriorCheck') { state.woundedWarrior = t.checked; invalidateActiveCache(); renderAll(); }
       else if (t.name === 'workIssue') { state.workIssue = t.value; renderAll(); }
       else if (t.dataset.rule) {
         state.checks[t.dataset.rule] = t.checked;
@@ -1408,6 +1452,7 @@
         '',
         ...(flagged.length ? flagged.map((r) => `• ${r.title}\n  Gather: ${r.gatherTip || r.repQ}${r.coachCheck ? '\n  Prep Check: ' + r.coachCheck : ''}`) : ['• No specific issues flagged yet.']),
         '',
+        ...(state.pt100 || state.woundedWarrior ? ['Expedited Flag Reminder: Attach your VA award/notification letter (or active-duty onset records) and confirm the expedited flag on your appeal receipt.'] : []),
         'Note: Plain-language preparation summary only (no policy citations or legal advice).'
       ];
       copyToClipboard(lines.join('\n'), 'Copied member summary');
@@ -1467,7 +1512,7 @@
 
     $('saveSnapshotBtn').addEventListener('click', () => {
       const ok = writeStorageJson(STORAGE_KEY, {
-        year: $('rateYear').value, track: state.track, stage: state.stage, blind: state.blind, veteran: state.veteran,
+        year: $('rateYear').value, track: state.track, stage: state.stage, blind: state.blind, veteran: state.veteran, pt100: state.pt100, woundedWarrior: state.woundedWarrior,
         workIssue: state.workIssue, checks: state.checks, notes: state.notes
       });
       showToast(ok ? 'Progress saved in this browser' : 'Storage unavailable');
@@ -1485,7 +1530,7 @@
     });
 
 $('resetBtn').addEventListener('click', () => {
-      state.step = 0; state.track = 'SSDI'; state.stage = 'initial'; state.blind = false; state.veteran = false;
+      state.step = 0; state.track = 'SSDI'; state.stage = 'initial'; state.blind = false; state.veteran = false; state.pt100 = false; state.woundedWarrior = false;
       $('rateYear').value = '2027'; state.workIssue = 'none'; state.checks = {}; state.noticeText = ''; state.scannerHits = []; state.notes = '';
       DRAFT_STATE.customText = null;
       DRAFT_STATE.baseFlagIds = null;
@@ -1502,6 +1547,8 @@ $('resetBtn').addEventListener('click', () => {
       if (saved.stage) state.stage = saved.stage;
       if (typeof saved.blind === 'boolean') state.blind = saved.blind;
       if (typeof saved.veteran === 'boolean') state.veteran = saved.veteran;
+      if (typeof saved.pt100 === 'boolean') state.pt100 = saved.pt100;
+      if (typeof saved.woundedWarrior === 'boolean') state.woundedWarrior = saved.woundedWarrior;
       if (saved.workIssue) state.workIssue = saved.workIssue;
       if (saved.checks && typeof saved.checks === 'object') state.checks = saved.checks;
       if (typeof saved.notes === 'string') state.notes = saved.notes;
