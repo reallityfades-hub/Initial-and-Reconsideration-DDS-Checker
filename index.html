@@ -1,3 +1,433 @@
+Agent
+New
+New chat
+Library
+Images
+Scheduled
+Customize
+
+More
+New notebook
+DLI Calculator UI Redesign
+SSDI Cessation UI State
+Retirement Calculator Improvements
+Fixing SSA PIA Calculator
+GitHub DLI Calculator Error
+SSDI DLI Spreadsheet Calculator
+Spreadsheet Styling Guide
+Interpreting Femoral Asymmetry
+ALJ Hearing Appeal Policy Guide
+The Workers' Comp Reality
+Plavix and Hemoglobin Drop
+Finding Auto Enforce
+Navigating SSA Bureaucracy
+Brand Style Setup
+SSI Spousal Deeming Explanation
+Weather Streamer Critique
+Fraction Solution Guide
+Orthopedic EKG Meme
+Spine MRI Review
+Workers' Comp Settlement & SSDI
+NYC Public Carry Debate
+Evaluating Combined Disabilities
+Conversation with Gemini
+for summary
+
+
+
+i get this with my own cdr analysis.
+
+
+
+"Cessation baseline: 1 item(s) match typical cessation-audit fixtures—verify "Verify First" items against your notice. Closest sample: SSDI Cessation fixture (3+ flags)."
+
+
+
+and i think people will find it confusing. dds did commit an error but the language should be more simple explaining what is wrong
+
+That makes total sense—comparing a real person's cessation to "audit fixtures" and "3+ flags" sounds like a grading rubric instead of telling them what went wrong.
+
+I updated getBaselineContext() in  (cdr-checker-rebuilt-v23.html) to drop the fixture/sample jargon and name the actual checked issues in plain language:
+
+HTML icon
+cdr-checker-rebuilt-v23
+ HTML 
+Cessation with "Verify First" items: "Possible DDS error: 1 problem stands out—start by checking [checked issue] against your notice."
+
+Cessation with other flags: "Possible review issues: 1 item flagged ([checked issue]). Double-check your file and notice before appealing."
+
+Cessation with 0 flags: "Benefits stopped, but no issues are checked yet. Check Medical & MIRS or paste your DDE text to see what DDS missed."
+
+Continued / First review / Age-18: Short plain-language notes explaining whether an item is just a record note or whether normal first-review gaps are hidden.
+
+Want me to also refresh the live preview canvas with v23?
+
+change also the name of the header from "Social Security CDR Checker" to Social Security CDR Analysis Tool
+
+Updated both the header <h1> and browser <title> to Social Security CDR Analysis Tool in cdr-checker-rebuilt-v24.html .
+
+HTML icon
+cdr-checker-rebuilt-v24
+ HTML 
+what about this part?
+
+
+
+"Appeal Prep Summary
+
+Handoff checklist for your appeal and representative. The live summary and draft stay synced on the right.
+
+
+
+Filing Path: Forms: SSA-789 (medical cessation) + SSA-3441-BK • ~10 days from receipt for continuation, 60 days to appeal.
+
+Top Verify-First Items: None checked yet
+
+No items checked yet: If you received a cessation, jump to Medical & MIRS or DDE Scanner."
+
+That Step 6 handoff block has a few small rough edges that make it feel a bit robotic or repetitive:
+
+Double label & phrasing: Filing Path: Forms: SSA-789... repeats "Forms:" right after "Filing Path:".
+
+Meta UI talk: "The live summary and draft stay synced on the right." mentions layout mechanics instead of what the user should actually do next.
+
+Slightly contradictory empty-state line: Saying "No items checked yet: If you received a cessation, jump to..." is a little clunky when the user is already on a cessation—a shorter prompt like "Nothing checked yet — go back to Medical & MIRS or DDE Scanner to flag what looks wrong." reads more naturally.
+
+Top items line: Top Verify-First Items: None checked yet could also mention what to look for (or hide/soften when empty) so it doesn't sound like a dead end.
+
+Here is a cleaner version for that Step 6 card:
+
+Appeal Prep Summary
+
+A quick handoff for you and your representative.
+
+Forms & deadlines: SSA-789 (medical cessation) + SSA-3441-BK • ~10 days from receipt to ask for benefit continuation, 60 days to appeal.
+
+Priority items to check: None selected yet.
+
+Next step: Jump to Medical & MIRS or DDE Scanner to mark what looks off in your notice or file.
+
+If you'd like, I can apply that wording to a v25 build (and also trim the duplicate Forms: prefix inside getFormRouting() so the sidebar and Step 6 match).
+
+yes
+
+Applied that cleanup in cdr-checker-rebuilt-v25.html :
+
+HTML icon
+cdr-checker-rebuilt-v25
+ HTML 
+Removed duplicate Forms: prefix: getFormRouting() now returns the forms and deadlines directly so both Step 6 and the sidebar read cleanly.
+
+Tighter Step 6 copy: Uses "A quick handoff for you and your representative," Forms & deadlines, and Priority items to check.
+
+Natural empty prompt: Shows a direct Next step jump card to Medical & MIRS or DDE Scanner whenever nothing is checked yet.
+
+also remove "load sample tab" as peple dont know what that means
+
+Removed the Load Sample button and its click handler from the top toolbar in cdr-checker-rebuilt-v26.html, leaving the threshold selector, Test Cases, and Save Local Snapshot controls.
+
+rename "save local snapshot" to something easier to expalin
+
+Updated Save Local Snapshot to Save Progress in cdr-checker-rebuilt-v27.html , and changed its confirmation toast to "Progress saved in this browser at [time]" so it's clear where the data goes without sounding technical.
+
+HTML icon
+cdr-checker-rebuilt-v27
+ HTML 
+okay now is it simple and efficient as a tool for claimants?
+
+Mostly—yes, for a claimant who already has their notice in hand, it is much calmer and faster than it used to be. A few of the recent edits really paid off:
+
+Cleaner top bar & framing: The title (Social Security CDR Analysis Tool), Save Progress, and removing Load Sample cut out the developer/fixture vocabulary that confuses people.
+
+Plain-language error callouts: The sidebar and summary now name what looks wrong on the notice instead of comparing someone's cessation to "audit fixtures."
+
+Less typing & less churn: Step 6 acts as a quick handoff with direct jump links, and typing in Personal Notes updates the SSA-3441-BK draft without rebuilding the flag cards.
+
+Where It Still Feels Slightly Heavy for Claimants
+Two overlapping places for actions: The sticky right sidebar already holds the count, tier pills, routing line, flag list, draft, and copy/print buttons—so Step 6 can still feel like a second summary stacked on top of the first one on desktop.
+
+SSA-3288 instructions on Step 1: The detailed fax/in-person and Box 8/9 wording is super helpful when someone is ready to request their file, but putting it at the very bottom of Setup makes the first screen a long scroll before they even reach Step 2.
+
+One leftover fixture label in the modal: Test Cases in the header is fine for reviewers/testers, though a claimant might wonder why it's next to Save Progress—and inside it, the dialog heading still says Fixture Runner.
+
+If you want one last polish pass, moving the SSA-3288 file-request details into a collapsible <details> (or onto Step 5/6) and tucking Test Cases behind a subtle secondary link would make the main claimant flow feel even tighter.
+
+do it all
+
+Applied all of those polish passes in cdr-checker-rebuilt-v28.html :
+
+HTML icon
+cdr-checker-rebuilt-v28
+ HTML 
+Collapsible SSA-3288 guide: Moved the fax/in-person instructions and Boxes 8–9 wording into a <details> block on Step 1 so claimants can scan the setup and deadlines first.
+
+Less sidebar duplication on Step 6: Reframed Step 6 as Notes for Your Appeal, keeping only the Start here priority callout (when items are checked), the jump links (when empty), the notes box, and Copy Full Packet / Print / Save PDF.
+
+Softer testing controls: Styled Test Cases as a secondary ghost button in the header and renamed the modal title to CDR Test Cases & Scenario Runner.
+
+okay what about now?
+
+Now it is genuinely streamlined for claimants—and still keeps the power-user/QA hooks out of the way.
+
+What’s Working Really Well Now
+Fast Step 1 setup: Moving the SSA-3288 filing instructions (fax/in-person and Boxes 8–9) into a <details> block keeps the first screen scannable so someone can pick their program, outcome, and history flags and move right into the checklist.
+
+Clearer division of labor on Step 6: Turning Step 6 into Notes for Your Appeal removes the duplicate routing/priority card that used to echo the sticky sidebar, so the left column stays focused on notes and export buttons while the right column holds the live summary and SSA-3441-BK draft.
+
+Low-friction chrome: Save Progress, the ghost Test Cases trigger, and CDR Test Cases & Scenario Runner stop competing with the claimant’s actual task.
+
+Tiny Remaining Polish (Optional)
+Local-storage key & reset: Save Progress writes to cdr_checker_snapshot_v1, though there isn't a "Restore Progress" button shown in the toolbar—if a claimant closes and reopens the page expecting auto-restore, they might wonder where their saved progress went.
+
+Mobile sidebar reach: On narrow screens where the sticky sidebar stacks below the main card, the Start here callout on Step 6 is a nice anchor, and keeping the copy-packet button right there avoids scrolling back down.
+
+Overall, it reads like a calm, practical tool someone can actually use with a notice in one hand and a pen or representative in the other.
+
+the code broke
+
+Sorry about that—I audited cdr-checker-rebuilt-v28.html (HTML structure, duplicate IDs, tag balance, and script brace depth all checked out cleanly, so there wasn't an obvious syntax crash in the file itself) and put together a hardened cdr-checker-rebuilt-v29.html  with a few defensive fixes:
+
+HTML icon
+cdr-checker-rebuilt-v29
+ HTML 
+Direct packet copy: Extracted copyFullPacket() so Copy Full Packet on Step 6 doesn't rely on dispatching a synthetic .click() on the sidebar button.
+
+Safe progress restore & reset: Wrapped localStorage reads/writes in try/catch guards, restored saved progress cleanly on load, and cleared the saved snapshot on Start Over so stale state doesn't come back.
+
+Error surface: Added a window.addEventListener('error', ...) toast so if your browser hits a runtime issue, you at least see what failed.
+
+If it's still acting up in Chrome/iPad, tell me which button or step triggers it (or what the console/toast says) and I'll pinpoint that exact spot.
+
+i need these to be removed from the page when the wizard hasnt finished yet
+
+
+
+"SSA-789 (medical cessation right-to-appear) + SSA-3441-BK • ~10 days from receipt to ask for continuation, 60 days to appeal.
+
+Benefits stopped, but no issues are checked yet. Check Medical & MIRS or paste your DDE text to see what DDS missed."
+
+Updated renderSummary() in cdr-checker-rebuilt-v30.html  so both the form-routing line and the baseline cessation callout stay hidden (display: none and cleared) while the wizard is in progress, and only appear once the user reaches 6. Summary (state.step === STEPS.length - 1).
+
+HTML icon
+cdr-checker-rebuilt-v30
+ HTML 
+does it also explain what is wrong at the end of theres an error?
+
+Yes—at the end (on 6. Summary), it does show an explanation, though right now it’s a one-line summary rather than a full breakdown.
+
+Specifically, in cdr-checker-rebuilt-v30.html:   
+cdr-checker-rebuilt-v30.html
+
+Baseline callout (#baselineLine): Only renders when state.step === STEPS.length - 1, and uses getBaselineContext(flagged) to explain what looks off—for example, "Possible DDS error: 2 problems stand out—start by checking skipped step 2 on a cessation and no side-by-side cpd comparison against your notice."
+
+Flagged cards (#flagsContainer): Always visible in the sticky sidebar, listing each checked rule’s title, severity tier, and repQ (what to verify or ask your rep).
+
+Plain-facts draft (#plainFactsDraft): Turns the checked rules into plain-language SSA-3441-BK bullet points.
+
+What it doesn’t do yet is list the full plainFact wording or policyRef per flagged error inside the Summary view itself—those only show up in the draft or copied packet. If you want, I can add a compact "What looked off" list on 6. Summary with each flagged item’s plain-language explanation.
+
+yes
+
+Your HTML file is ready
+
+HTML icon
+cdr-checker-rebuilt-v31
+ HTML 
+Added a What Looked Off section on 6. Summary in cdr-checker-rebuilt-v31.html so each flagged issue shows:
+
+Its title and severity badge (Verify First, Check File, or Worth Mentioning)
+
+The plain-language explanation (plainFact) of what may be wrong
+
+A Check: line with the specific follow-up question (repQ) to verify against the notice or file
+
+can we also remove this on the side?
+
+
+
+"SSA-789 (medical cessation right-to-appear) + SSA-3441-BK • ~10 days from receipt to ask for continuation, 60 days to appeal."
+
+Done—cdr-checker-rebuilt-v32.html  keeps #routingLine hidden and cleared on all steps (including 6. Summary), while still leaving getFormRouting() intact for Copy Full Packet.
+
+HTML icon
+cdr-checker-rebuilt-v32
+ HTML 
+code broke
+
+I checked cdr-checker-rebuilt-v32.html for missing DOM IDs, duplicate IDs, and brace/tag balance—everything structurally lined up, so I put together cdr-checker-rebuilt-v33.html  with a few safety fixes:
+
+HTML icon
+cdr-checker-rebuilt-v33
+ HTML 
+Test-case draft reset: applyTestCase() now clears DRAFT_STATE.customText so loading a scenario doesn't leave stale edited text behind.
+
+Safer checks handling: Guarded getFlaggedRules() so a malformed state.checks value won't throw.
+
+Quieter error toast: Filtered out empty or ResizeObserver error events in the global error listener.
+
+If it's still breaking in your browser, let me know what you see in DevTools Console (or the toast) and which step/button triggers it.
+
+almost there
+
+
+
+at the end for this:
+
+
+
+What Looked Off
+
+Boilerplate "medical improvement occurred" without proof
+
+Check File
+
+The notice stated I improved without pointing to specific updated tests or exam results.
+
+Check: Check FOFAE for specific objective clinical/lab changes supporting MI.
+
+
+
+when there is an error could you just write policy reference?
+
+Updated in cdr-checker-rebuilt-v34.html —What Looked Off at the end now shows just the rule title, severity badge, and its policyRef line (no plainFact or Check: line).
+
+HTML icon
+cdr-checker-rebuilt-v34
+ HTML 
+can we take this exact premise and create a tool for initial and recon appeals to help claimants identify dds issues?
+
+Your HTML file is ready
+
+HTML icon
+appeal-dds-checker-v1
+ HTML 
+appeal-dds-checker-v1.html adapts the CDR checker's standalone client-side architecture, 6-step wizard, sticky summary, plain-facts SSA-3441-BK draft, and policy-reference-only What Looked Off cards to Initial & Reconsideration denials:
+
+Track & stage gating: Covers Title II (SSDI / DAC / DWB), SSI Adult, and SSI Child across Initial and Reconsideration denials, with 2026/2027 SGA thresholds (including statutory blindness) and recon-only rules gated out at initial review.
+
+DDS issue checklist: Flags SGA/subsidy/IRWE math, missing treating-source records, consultative exam weighting, Listings/equivalence analysis, rubber-stamp reconciliations, SSR 16-3p symptom evaluation, RFC/attendance omissions, PRW/Grid errors, and missing file explanations.
+
+Local notice & exhibit scanner: Debounced, negation-aware text scanner with one-click checklist application plus Test Cases and Run Self-Tests.
+
+Clean handoff & draft: Policy-reference-only What Looked Off items on the final step, editable plain-facts draft, localStorage save/restore, print/PDF support, and rep-note/full-packet copy buttons.
+
+is it the most efficient it can be? and add test cases to check
+
+Not quite at v1—it had a couple of bugs from the build pass (escaped newlines in join() and stripped \b word boundaries in the scanner regexes), plus room for a few efficiency and reliability upgrades. Those are fixed in appeal-dds-checker-v2.html :
+
+HTML icon
+appeal-dds-checker-v2
+ HTML 
+Efficiency & Bug Fixes
+Regex & string cleanup: Restored \b word boundaries in SCAN_PATTERNS and NEGATION_PREFIX_RE, and fixed the join('\n') calls in rep notes and full-packet export.
+
+Memoized active rules: getActiveRules() now caches the filtered rule list by ${track}|${stage} so re-renders and summary updates don't re-filter RULES unnecessarily.
+
+Clipboard fallback: Added a hidden-textarea execCommand('copy') fallback when navigator.clipboard is blocked.
+
+Global error guard: Catches unexpected runtime errors and shows a toast while ignoring empty or ResizeObserver noise.
+
+Expanded Test Cases (6 Total)
+SSDI Initial — Missing Treating Records & RFC Gaps (scanner + checklist merge)
+
+Initial Gating — Recon-Only Rule Excluded (exact 0 flag check)
+
+SSDI Reconsideration — Rubber-Stamp Denial (recon-only rule enabled)
+
+SSI Child — Adult-Only Rules Gated Out (exact 2 flag check)
+
+Scanner Negation Guard — "No Missing Records" (exact 0 flag check)
+
+SSI Adult Blind — 2026 SGA & Subsidy (threshold year + blindness + work note)
+
+Each case now displays a per-test PASS (n) / FAIL (n) badge when you click Run Self-Tests.
+
+is it optimized and smooth looking?
+
+I caught one leftover issue in v2—applyTestCase was re-registering the window.error listener every time a test case loaded—and added a few polish upgrades in appeal-dds-checker-v3.html :
+
+HTML icon
+appeal-dds-checker-v3
+ HTML 
+Listener & scanner cleanup: Removed the duplicate error listener inside applyTestCase, and hydrated scannerChips immediately whenever you revisit Step 5 with existing notice text.
+
+Smoother UI & accessibility: Added subtle hover/focus-visible states on cards, buttons, selects, and textareas.
+
+Print/PDF layout: Added @media print rules so saving/printing drops sticky chrome, toolbars, dialogs, and toasts cleanly.
+
+Test modal feedback: Pass/fail cards now highlight green or red, and self-tests run automatically when opening Test Cases.
+
+make this seem separate "Which claim and appeal stage are you reviewing?" so people arent confused
+
+
+
+remove this: "nitial denial → File Reconsideration (SSA-561-U2 + SSA-3441-BK) within 60 days of receipt (5-day mail presumption)."
+
+Your HTML file is ready
+
+HTML icon
+appeal-dds-checker-v4
+ HTML 
+Updated in appeal-dds-checker-v4.html:
+
+Separated Claim & Appeal Stage: Step 1 now splits 1. Claim Type and 2. Appeal Stage with a heading, short helper text, and a divider so the two radio groups don't run together.
+
+Removed routing text: Replaced the "Initial denial → File Reconsideration (SSA-561-U2 + SSA-3441-BK) within 60 days of receipt (5-day mail presumption)." line in getFormRouting() with a short initial-review note.
+
+is there anything else that needs improvement?
+
+appeal-dds-checker-v4.html is in solid shape, though a few practical polish items remain before you ship it:
+
+Rule & cache hygiene
+
+Clear _activeCache on resetBtn and applyTestCase (or key it on all gating inputs), and verify TEST_CASES also test the 5-year PRW / Grid rule (prw_error_or_grid) and ce_over_treating so every severity tier (verify, check, note) has coverage.
+
+Check copyFullPacket() / copyRepBtn wording when stage === 'initial' so the exported summary matches the streamlined initial-review framing you just requested.
+
+Scanner & input ergonomics
+
+Add a Clear button next to the notice scanner and a quick Check All / Uncheck All or per-chip toggle so users don't have to hunt across steps to undo a bad scanner hit.
+
+Highlight or show a subtle match count on the scanner chips (and guard against state.checks stale keys when switching tracks, though gating already hides them).
+
+Copy & accessibility
+
+Add a try/catch around JSON.parse / localStorage writes with a single helper, and keep aria-live polite announcements concise when switching steps on mobile/iPad Chrome.
+
+In @media print, consider forcing textarea content to expand or show a print-friendly block if long drafts get clipped in print preview on some browsers.
+
+Want me to apply the scanner clear/cache fixes in a v5 build, or leave it as-is for now?
+
+add the siggested changes
+
+Your HTML file is ready
+
+HTML icon
+appeal-dds-checker-v5
+ HTML 
+Added the remaining polish items in appeal-dds-checker-v5.html:
+
+Cache & storage hygiene: Added invalidateActiveCache() (called on test-case load and reset) plus readStorageJson() / writeStorageJson() helpers for safer localStorage handling.
+
+Scanner ergonomics: Added a Clear button next to the scanner, a match count label, and clickable chips (+ / ✓) so you can toggle individual hits directly.
+
+Test coverage: Added a 7th test case covering prw_error_or_grid (note) and ce_over_treating (check).
+
+Print layout: Expanded .draft-box cleanly in @media print so long SSA-3441-BK drafts don't get clipped in print preview.
+
+
+Limit reached. Resets 3:47 PM
+Limit reached · Resets 3:47 PM
+See usage
+Upgrade
+
+
+
+
+
+Gemini is AI and can make mistakes.
+
+Analyzing
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -333,6 +763,7 @@
       .layout { display: block; padding: 0; max-width: 100%; }
       .card { border: 1px solid #cbd5e1; box-shadow: none; margin-bottom: 14px; break-inside: avoid; }
       .sticky-summary { position: static; }
+      .draft-box { min-height: auto; border: none; padding: 0; background: transparent; }
     }
   </style>
 </head>
@@ -617,7 +1048,8 @@
           const chips = $('scannerChips');
           if (chips) {
             chips.innerHTML = state.scannerHits.length
-              ? state.scannerHits.map((h) => `<span class="match-chip">Suggested: ${h.label}</span>`).join('')
+              ? `<span style="font-size:12px;color:var(--text-muted);align-self:center;">${state.scannerHits.length} match(es):</span>` +
+                state.scannerHits.map((h) => `<button type="button" class="match-chip" data-toggle-rule="${h.key}" title="Toggle in checklist">${state.checks[h.key] ? '✓ ' : '+ '}${h.label}</button>`).join('')
               : '<span style="font-size:12px;color:var(--text-soft);">No trigger phrases matched yet.</span>';
           }
         }, 180);
@@ -625,6 +1057,7 @@
     })();
 
     let _activeCache = { key: '', rules: null };
+    function invalidateActiveCache() { _activeCache = { key: '', rules: null }; }
     function getActiveRules() {
       const key = `${state.track}|${state.stage}`;
       if (_activeCache.key === key && _activeCache.rules) return _activeCache.rules;
@@ -635,6 +1068,19 @@
       });
       _activeCache = { key, rules };
       return rules;
+    }
+
+    const STORAGE_KEY = 'appeal_checker_v1';
+    function readStorageJson(key) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === 'object' ? parsed : null;
+      } catch (_) { return null; }
+    }
+    function writeStorageJson(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); return true; } catch (_) { return false; }
     }
 
     function evaluateRulesForFixture(tc) {
@@ -657,7 +1103,7 @@
 
     function getFormRouting() {
       if (state.stage === 'initial') {
-        return 'Initial denial → File Reconsideration (SSA-561-U2 + SSA-3441-BK) within 60 days of receipt (5-day mail presumption).';
+        return 'Reviewing an initial denial — confirm the exhibit list and medical evidence before filing.';
       }
       return 'Reconsideration denial → File ALJ Hearing request (HA-501 + SSA-3441-BK) within 60 days of receipt.';
     }
@@ -709,8 +1155,12 @@
 
       if (state.step === 0) {
         panel.innerHTML = `
-          <h2>Which claim and appeal stage are you reviewing?</h2>
+          <h2>Claim &amp; Appeal Stage</h2>
           <p class="lead">Thresholds active: <strong>${yr}</strong> • SGA $${sga.toLocaleString()}/mo (${state.blind ? 'Blind' : 'Non-Blind'}).</p>
+          <div style="margin:4px 0 8px;">
+            <h3 style="margin:0 0 2px;font-size:15px;">1. Claim Type</h3>
+            <div style="font-size:12.5px;color:var(--text-muted);">Select the program for this denial.</div>
+          </div>
           <div class="option-grid">
             ${[
               ['SSDI', 'Title II (SSDI / DAC / DWB)', '5-step sequential evaluation & Grid rules.'],
@@ -722,6 +1172,11 @@
                 <span><span class="option-title">${title}</span><span class="option-sub">${sub}</span></span>
               </label>
             `).join('')}
+          </div>
+          <hr style="border:none;border-top:1px solid var(--border);margin:14px 0 12px;" />
+          <div style="margin:0 0 8px;">
+            <h3 style="margin:0 0 2px;font-size:15px;">2. Appeal Stage</h3>
+            <div style="font-size:12.5px;color:var(--text-muted);">Separate from claim type — choose which denial you are reviewing.</div>
           </div>
           <div class="option-grid">
             ${[
@@ -771,7 +1226,10 @@
           <textarea class="scanner" id="noticeInput" placeholder="Paste denial text or exhibit notes to scan locally...">${state.noticeText}</textarea>
           <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;">
             <div class="match-list" id="scannerChips" style="margin-top:0;">${chipsHtml}</div>
-            <button type="button" id="applyScannerHitsBtn">Apply Suggested to Checklist</button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="ghost" id="clearScannerBtn">Clear</button>
+              <button type="button" id="applyScannerHitsBtn">Apply Suggested to Checklist</button>
+            </div>
           </div>
           ${renderRuleCheckboxes(5)}
         `;
@@ -941,6 +1399,19 @@
         noticeText: '',
         notes: 'Special employer accommodations.',
         expectMinFlags: 1
+      },
+      {
+        id: 'tc_prw_grid_and_ce',
+        name: 'SSDI — PRW/Grid (Note) & CE Weighting (Check)',
+        year: '2027',
+        track: 'SSDI',
+        stage: 'recon',
+        blind: false,
+        workIssue: 'none',
+        checks: { prw_error_or_grid: true, ce_over_treating: true },
+        noticeText: '',
+        notes: 'Check 5-year lookback and consultative exam.',
+        expectExactFlags: 2
       }
     ];
 
@@ -955,6 +1426,7 @@
       state.scannerHits = scanNoticeText(tc.noticeText);
       state.notes = tc.notes;
       DRAFT_STATE.customText = null;
+      invalidateActiveCache();
       state.step = 5;
       renderAll();
       closeTestCases();
@@ -1050,6 +1522,21 @@
     });
 
     $('stepPanel').addEventListener('click', (e) => {
+      if (e.target.id === 'clearScannerBtn') {
+        state.noticeText = '';
+        state.scannerHits = [];
+        renderAll();
+        showToast('Scanner cleared');
+        return;
+      }
+      const chipToggle = e.target.closest('[data-toggle-rule]');
+      if (chipToggle) {
+        const key = chipToggle.dataset.toggleRule;
+        state.checks[key] = !state.checks[key];
+        renderAll();
+        showToast(state.checks[key] ? 'Checked in list' : 'Unchecked in list');
+        return;
+      }
       if (e.target.id === 'applyScannerHitsBtn') {
         if (!state.scannerHits.length) return showToast('No scanner suggestions to apply');
         for (const h of state.scannerHits) state.checks[h.key] = true;
@@ -1115,38 +1602,32 @@
     $('printBtn').addEventListener('click', () => window.print());
 
     $('saveSnapshotBtn').addEventListener('click', () => {
-      try {
-        localStorage.setItem('appeal_checker_v1', JSON.stringify({
-          track: state.track, stage: state.stage, blind: state.blind,
-          workIssue: state.workIssue, checks: state.checks, notes: state.notes
-        }));
-        showToast('Progress saved in this browser');
-      } catch (_) { showToast('Storage unavailable'); }
+      const ok = writeStorageJson(STORAGE_KEY, {
+        track: state.track, stage: state.stage, blind: state.blind,
+        workIssue: state.workIssue, checks: state.checks, notes: state.notes
+      });
+      showToast(ok ? 'Progress saved in this browser' : 'Storage unavailable');
     });
 
     $('resetBtn').addEventListener('click', () => {
       state.step = 0; state.track = 'SSDI'; state.stage = 'initial'; state.blind = false;
       state.workIssue = 'none'; state.checks = {}; state.noticeText = ''; state.scannerHits = []; state.notes = '';
       DRAFT_STATE.customText = null;
-      try { localStorage.removeItem('appeal_checker_v1'); } catch (_) {}
+      invalidateActiveCache();
+      try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
       renderAll();
       showToast('Reset');
     });
 
-    try {
-      const raw = localStorage.getItem('appeal_checker_v1');
-      if (raw) {
-        const s = JSON.parse(raw);
-        if (s && typeof s === 'object') {
-          if (s.track) state.track = s.track;
-          if (s.stage) state.stage = s.stage;
-          if (typeof s.blind === 'boolean') state.blind = s.blind;
-          if (s.workIssue) state.workIssue = s.workIssue;
-          if (s.checks && typeof s.checks === 'object') state.checks = s.checks;
-          if (typeof s.notes === 'string') state.notes = s.notes;
-        }
-      }
-    } catch (_) {}
+    const saved = readStorageJson(STORAGE_KEY);
+    if (saved) {
+      if (saved.track) state.track = saved.track;
+      if (saved.stage) state.stage = saved.stage;
+      if (typeof saved.blind === 'boolean') state.blind = saved.blind;
+      if (saved.workIssue) state.workIssue = saved.workIssue;
+      if (saved.checks && typeof saved.checks === 'object') state.checks = saved.checks;
+      if (typeof saved.notes === 'string') state.notes = saved.notes;
+    }
 
     renderAll();
   </script>
