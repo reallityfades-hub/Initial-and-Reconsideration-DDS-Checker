@@ -521,7 +521,7 @@
         severity: 'note',
         tracks: ['SSDI', 'SSI_ADULT'],
         requireRecon: false,
-        policyRef: '20 CFR 404.1560-404.1569a • SSR 82-62 / Appendix 2',
+        policyRef: '20 CFR 404.1560-404.1569a • SSR 24-2p (SSR 82-62 legacy) / Appendix 2',
         repQ: 'Verify 5-year PRW lookback, actual job duties, transferable skills, and Grid age/education rules.',
         plainFact: 'My past job duties or age/work-history rules appear misapplied in the denial.'
       },
@@ -735,7 +735,7 @@
       if (state.step === 0) {
         panel.innerHTML = `
           <h2>Claim &amp; Appeal Stage</h2>
-          <p class="lead">Thresholds active: <strong>${yr}</strong> • SGA $${sga.toLocaleString()}/mo (${state.blind ? 'Blind' : 'Non-Blind'}).</p>
+          <p class="lead">Thresholds active: <strong>${yr}</strong> • SGA $${sga.toLocaleString()}/mo (${state.blind ? (state.track === 'SSDI' ? 'Blind SGA' : 'Blind checked; SSI uses non-blind SGA') : 'Non-Blind'}).</p>
           <div style="margin:4px 0 8px;">
             <h3 style="margin:0 0 2px;font-size:15px;">1. Claim Type</h3>
             <div style="font-size:12.5px;color:var(--text-muted);">Select the program for this denial.</div>
@@ -770,7 +770,7 @@
           </div>
           <label class="option-card ${state.blind ? 'selected' : ''}">
             <input type="checkbox" id="blindCheck" ${state.blind ? 'checked' : ''} />
-            <span><span class="option-title">Statutory Blindness applies</span><span class="option-sub">Uses blind SGA ($2,830 in 2026; $2,950 in 2027).</span></span>
+            <span><span class="option-title">Statutory Blindness applies</span><span class="option-sub">Title II/SSDI blind SGA ($2,830 in 2026; $2,950 in 2027); SSI uses non-blind SGA.</span></span>
           </label>
           ${APPEAL_GUIDE_HTML}
         `;
