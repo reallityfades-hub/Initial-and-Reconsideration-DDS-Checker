@@ -386,10 +386,12 @@
 
     @media print {
       body { background: #fff; }
-      .topbar, .stepper, .toolbar, .nav-footer, .toast, #testModalBackdrop, dialog { display: none !important; }
+      .topbar, .stepper, .toolbar, .nav-footer, .toast, #testModalBackdrop, dialog, .summary-tabs, .draft-stale-bar { display: none !important; }
       .layout { display: block; padding: 0; max-width: 100%; }
       .card { border: 1px solid #cbd5e1; box-shadow: none; margin-bottom: 14px; break-inside: avoid; }
       .sticky-summary { position: static; }
+      #summaryChecklistPane, #summaryDraftPane { display: block !important; }
+      #summaryDraftPane { margin-top: 14px; padding-top: 12px; border-top: 1px solid #cbd5e1; }
       .draft-box { display: none; }
       .draft-print-mirror { display: block !important; white-space: pre-wrap; font-size: 12.5px; }
     }
@@ -507,7 +509,8 @@
         requireRecon: false,
         policyRef: '20 CFR 404.1574 / 416.974 • SSR 83-33 / POMS DI 10505.010',
         repQ: 'Audit gross vs. countable earnings, subsidies, special conditions, IRWE, and unsuccessful work attempts.',
-        plainFact: 'The denial treated my earnings as above the limit without accounting for special work help or disability work expenses.'
+        plainFact: 'The denial treated my earnings as above the limit without accounting for special work help or disability work expenses.',
+        gatherTip: 'Pull paystubs, gross vs. net numbers, and any employer accommodations/expenses.'
       },
       {
         id: 'missing_treating_records',
@@ -519,7 +522,8 @@
         requireRecon: false,
         policyRef: '20 CFR 404.1512 / 416.912 • POMS DI 22505.001',
         repQ: 'Compare the Exhibit List against every clinic/hospital listed on the initial application.',
-        plainFact: 'Important records from my doctors or clinics were missing from the decision.'
+        plainFact: 'Important records from my doctors or clinics were missing from the decision.',
+        gatherTip: 'List every clinic/hospital from your application and request the Exhibit List.'
       },
       {
         id: 'ce_over_treating',
@@ -531,7 +535,8 @@
         requireRecon: false,
         policyRef: '20 CFR 404.1520c / 416.920c • POMS DI 24503.050',
         repQ: 'Audit supportability and consistency findings (20 CFR 404.1520c / 416.920c for claims filed on/after 2017-03-27; legacy treating-source rule 404.1527 if earlier) and verify whether the CE was actually credited over longitudinal records.',
-        plainFact: 'A brief one-time exam seemed to outweigh years of treatment notes from my regular providers; please confirm whether the decision explained supportability and consistency.'
+        plainFact: 'A brief one-time exam seemed to outweigh years of treatment notes from my regular providers; please confirm whether the decision explained supportability and consistency.',
+        gatherTip: 'Gather recent visit notes and longitudinal records from your regular providers.'
       },
       {
         id: 'listings_skipped_or_combo',
@@ -543,7 +548,8 @@
         requireRecon: false,
         policyRef: '20 CFR 404.1525-404.1526 / 416.925-416.926a • SSR 17-2p',
         repQ: 'Verify whether DDS addressed relevant Listing criteria, equivalence, or child functional domains.',
-        plainFact: 'The notice did not explain why my combined conditions fell short of medical listings.'
+        plainFact: 'The notice did not explain why my combined conditions fell short of medical listings.',
+        gatherTip: 'Note your strongest diagnoses and daily limits to compare against Listings/domains.'
       },
       {
         id: 'recon_rubber_stamp',
@@ -555,7 +561,8 @@
         requireRecon: true,
         policyRef: '20 CFR 404.913-404.916 / 416.1413-416.1416 • POMS DI 29001.001',
         repQ: 'Confirm whether new recon evidence was actually evaluated by a different adjudicator/MC/PC.',
-        plainFact: 'My reconsideration decision reached the same conclusion after I submitted updated medical records, so I want to confirm how the new evidence was weighed.'
+        plainFact: 'My reconsideration decision reached the same conclusion after I submitted updated medical records, so I want to confirm how the new evidence was weighed.',
+        gatherTip: 'Highlight any new records submitted after the initial denial and their dates.'
       },
       {
         id: 'symptoms_ssr_16_3p',
@@ -567,7 +574,8 @@
         requireRecon: false,
         policyRef: '20 CFR 404.1529 / 416.929 • SSR 16-3p',
         repQ: 'Check whether intensity, persistence, medication side effects, and daily variability were evaluated.',
-        plainFact: 'My pain, flare-ups, and side effects were discounted because of brief clinic snapshots.'
+        plainFact: 'My pain, flare-ups, and side effects were discounted because of brief clinic snapshots.',
+        gatherTip: 'Jot down concrete examples of bad days, rest breaks, and medication side effects.'
       },
       {
         id: 'rfc_omitted_limits',
@@ -579,7 +587,8 @@
         requireRecon: false,
         policyRef: '20 CFR 404.1545 / 416.945 • SSR 96-8p',
         repQ: 'Audit RFC for manipulative, postural, mental, attendance, and rest-break limitations.',
-        plainFact: 'The work limits in my denial did not include how often I need breaks, lie down, or miss days.'
+        plainFact: 'The work limits in my denial did not include how often I need breaks, lie down, or miss days.',
+        gatherTip: 'Track off-task time, lying-down needs, or missed days in a short log.'
       },
       {
         id: 'prw_error_or_grid',
@@ -591,7 +600,8 @@
         requireRecon: false,
         policyRef: '20 CFR 404.1560-404.1569a • SSR 24-2p (SSR 82-62 legacy) / Appendix 2',
         repQ: 'Verify 5-year PRW lookback, actual job duties, transferable skills, and Grid age/education rules.',
-        plainFact: 'My past job duties or age/work-history rules appear misapplied in the denial.'
+        plainFact: 'My past job duties or age/work-history rules appear misapplied in the denial.',
+        gatherTip: 'Write a 1-line summary of your actual past job duties and physical/mental demands.'
       },
       {
         id: 'missing_pdd_explanation',
@@ -603,7 +613,8 @@
         requireRecon: false,
         policyRef: '20 CFR 404.904 / 416.1404 • POMS DI 27501.005',
         repQ: 'Request full electronic folder and personalized disability explanation via SSA-3288.',
-        plainFact: 'I requested my case file so my representative can verify what evidence and worksheets were reviewed.'
+        plainFact: 'I requested my case file so my representative can verify what evidence and worksheets were reviewed.',
+        gatherTip: 'Request the full electronic folder and explanation (SSA-3288).'
       },
       {
         id: 'va_evidence_not_addressed',
@@ -616,7 +627,8 @@
         requireVeteran: true,
         policyRef: '20 CFR 404.1504 / 416.904 • POMS DI 11005.006 / DI 23022.001',
         repQ: 'Verify VA rating decision is not treated as binding (claims on/after 2017-03-27), confirm underlying VA medical/C&P records were evaluated, and check 100% P&T or Wounded Warrior expedited processing flag.',
-        plainFact: 'I included VA medical records and exams in my claim and want to confirm they were reviewed alongside my other records, and that any 100% P&T expedited flag was applied.'
+        plainFact: 'I included VA medical records and exams in my claim and want to confirm they were reviewed alongside my other records, and that any 100% P&T expedited flag was applied.',
+        gatherTip: 'Save your VA rating letter and highlight the underlying C&P exams and VA clinic notes.'
       },
       {
         id: 'missing_va_dod_records',
@@ -629,7 +641,8 @@
         requireVeteran: true,
         policyRef: '20 CFR 404.1512 / 416.912 • POMS DI 22505.001',
         repQ: 'Cross-check the Exhibit List for all VA medical centers (including other VISNs), C&P exams, and military/DoD treatment records.',
-        plainFact: 'Some of my VA clinic notes, C&P exam reports, or military treatment records appear missing from the decision.'
+        plainFact: 'Some of my VA clinic notes, C&P exam reports, or military treatment records appear missing from the decision.',
+        gatherTip: 'List every VA medical center (including other VISNs) and DoD clinic missing from the Exhibit List.'
       }
     ]);
 
@@ -770,7 +783,8 @@
       return rules;
     }
 
-    const STORAGE_KEY = 'appeal_checker_v1';
+    const STORAGE_KEY = 'appeal_checker_v2';
+    const LEGACY_STORAGE_KEY = 'appeal_checker_v1';
     function readStorageJson(key) {
       try {
         const raw = localStorage.getItem(key);
@@ -1022,19 +1036,6 @@
       $('baselineLine').textContent = base.text;
       $('baselineLine').classList.toggle('warn', base.warn);
 
-      const gatherTips = {
-        step1_sga_error: 'Pull paystubs, gross vs. net numbers, and any employer accommodations/expenses.',
-        missing_treating_records: 'List every clinic/hospital from your application and request the Exhibit List.',
-        ce_over_treating: 'Gather recent visit notes and longitudinal records from your regular providers.',
-        listings_skipped_or_combo: 'Note your strongest diagnoses and daily limits to compare against Listings/domains.',
-        recon_rubber_stamp: 'Highlight any new records submitted after the initial denial and their dates.',
-        symptoms_ssr_16_3p: 'Jot down concrete examples of bad days, rest breaks, and medication side effects.',
-        rfc_omitted_limits: 'Track off-task time, lying-down needs, or missed days in a short log.',
-        prw_error_or_grid: 'Write a 1-line summary of your actual past job duties and physical/mental demands.',
-        missing_pdd_explanation: 'Request the full electronic folder and explanation (SSA-3288).',
-        va_evidence_not_addressed: 'Save your VA rating letter and highlight the underlying C&P exams and VA clinic notes.',
-        missing_va_dod_records: 'List every VA medical center (including other VISNs) and DoD clinic missing from the Exhibit List.'
-      };
       $('flagsContainer').innerHTML = flagged.length
         ? flagged.map((r) => `
             <div class="flag-item">
@@ -1042,7 +1043,7 @@
                 <strong style="font-size:12.5px;">${r.title}</strong>
                 <span class="sev ${r.severity}">${TIER_LABELS[r.severity]}</span>
               </div>
-              <div style="font-size:12px;color:var(--text-muted);">${gatherTips[r.id] || r.repQ}</div>
+              <div style="font-size:12px;color:var(--text-muted);">${r.gatherTip || r.repQ}</div>
               <details style="margin-top:5px;">
                 <summary style="font-size:11.5px;color:var(--text-soft);cursor:pointer;">Rep audit &amp; policy cite</summary>
                 <div style="font-size:11.5px;color:var(--text-muted);margin-top:4px;">${r.repQ}</div>
@@ -1230,11 +1231,25 @@
     }
 
     document.addEventListener('keydown', (e) => {
+      const dlg = $('testCasesDialog');
+      const isOpen = dlg && (dlg.open || dlg.style.display === 'block');
+      if (!isOpen) return;
       if (e.key === 'Escape') {
-        const dlg = $('testCasesDialog');
-        if (dlg && (dlg.open || dlg.style.display === 'block')) {
+        e.preventDefault();
+        closeTestCases();
+        return;
+      }
+      if (e.key === 'Tab') {
+        const focusable = Array.from(dlg.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'));
+        if (!focusable.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
           e.preventDefault();
-          closeTestCases();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
         }
       }
     });
@@ -1449,12 +1464,12 @@ $('resetBtn').addEventListener('click', () => {
       DRAFT_STATE.customText = null;
       DRAFT_STATE.baseFlagIds = null;
       invalidateActiveCache();
-      try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+      try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(LEGACY_STORAGE_KEY); } catch (_) {}
       renderAll();
       showToast('Reset');
     });
 
-    const saved = readStorageJson(STORAGE_KEY);
+    const saved = readStorageJson(STORAGE_KEY) || readStorageJson(LEGACY_STORAGE_KEY);
     if (saved) {
       if (saved.year && THRESHOLDS[saved.year]) $('rateYear').value = saved.year;
       if (saved.track) state.track = saved.track;
