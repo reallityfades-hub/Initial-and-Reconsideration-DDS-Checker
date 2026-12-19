@@ -3,7 +3,7 @@
 <head>
   <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Social Security Initial &amp; Reconsideration DDS Issue Checker (2026/2027) — v4</title>
+  <title>Social Security Initial &amp; Reconsideration DDS Issue Checker (2026/2027) — v7</title>
   <style>
     :root {
       --bg: #f4f6f8;
@@ -342,6 +342,81 @@
       margin-bottom: 2px;
     }
 
+    .pdf-upload-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      font-size: 12.5px;
+    }
+    .pdf-upload-bar label.upload-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+      font-weight: 600;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .pdf-upload-bar label.upload-btn:hover { background: #dbeafe; }
+    .pdf-upload-bar input[type="file"] { display: none; }
+    .pdf-status { font-size: 12px; color: var(--text-muted); }
+    .pdf-status.ok { color: var(--ok-text); font-weight: 500; }
+    .pdf-status.warn { color: var(--warn-text); font-weight: 500; }
+    .bulk-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin: 0 0 10px;
+      font-size: 12px;
+    }
+    .bulk-actions button {
+      padding: 4px 9px;
+      font-size: 11.5px;
+    }
+    .pdf-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      width: 100%;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+    .pdf-options label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+    .print-stamp {
+      display: none;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 4px 8px;
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+      color: #334155;
+      margin-bottom: 10px;
+    }
+    @media print {
+      .print-stamp { display: inline-block; }
+    }
+
     textarea.scanner {
       width: 100%;
       min-height: 130px;
@@ -674,6 +749,7 @@
       </button>
 
       <div class="card summary-card-rep" id="repSummaryCard">
+        <div class="print-stamp" id="printStampMeta">Scrubbed Local Review • No Raw PDF / PII Stored</div>
         <div class="status-line" id="railStatusLine"></div>
 
         <div class="kpi-row">
@@ -922,6 +998,8 @@
       checks: {},
       noticeText: '',
       scannerHits: [],
+      redactDates: false,
+      lastRedactionBreakdown: null,
       notes: '',
       visitedSteps: { 0: true },
       lastSavedAt: null,
@@ -935,6 +1013,15 @@
     };
 
     const $ = (id) => document.getElementById(id);
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
 
     function showToast(msg) {
       const el = $('toast');
@@ -1128,13 +1215,17 @@
       const hits = [];
       if (!normalized) return hits;
       for (const p of SCAN_PATTERNS) {
-        const m = p.re.exec(normalized);
-        if (!m) continue;
-        const prefix = normalized.slice(Math.max(0, m.index - 24), m.index);
-        if (NEGATION_PREFIX_RE.test(prefix)) continue;
         const rule = RULES.find((r) => r.id === p.key);
         if (!rule || !(rule.tracks.includes(state.track) && rule.stages.includes(state.stage))) continue;
-        hits.push(p);
+        const flags = p.re.flags.includes('g') ? p.re.flags : `${p.re.flags}g`;
+        const globalRe = new RegExp(p.re.source, flags);
+        for (const m of normalized.matchAll(globalRe)) {
+          const idx = m.index ?? 0;
+          const prefix = normalized.slice(Math.max(0, idx - 24), idx);
+          if (NEGATION_PREFIX_RE.test(prefix)) continue;
+          hits.push({ ...p, snippet: m[0] });
+          break;
+        }
       }
       return hits;
     }
@@ -1147,12 +1238,10 @@
           state.noticeText = val;
           state.scannerHits = scanNoticeText(val);
           markDirty();
-          renderSummary();
+          updateRailStatusOnly();
           const chips = $('scannerChips');
           if (chips) {
-            chips.innerHTML = state.scannerHits.length
-              ? state.scannerHits.map((h) => `<span class="match-chip">Suggested: ${h.label}</span>`).join('')
-              : '<span style="font-size:12px;color:var(--text-soft);">No trigger phrases matched yet.</span>';
+            chips.innerHTML = renderScannerChipsHtml(state.scannerHits);
           }
         }, 180);
       };
@@ -1172,10 +1261,39 @@
       `;
     }
 
+    function renderScannerChipsHtml(hits) {
+      if (!hits || !hits.length) {
+        return '<span style="font-size:12px;color:var(--text-soft);">No trigger phrases matched yet.</span>';
+      }
+      return hits.map((h) => {
+        const snip = h.snippet ? ` — “${escapeHtml(h.snippet)}”` : '';
+        return `<span class="match-chip">Suggested: ${h.label}${snip}</span>`;
+      }).join('');
+    }
+
+    function updateRailStatusOnly() {
+      const visitedCount = [0, 1, 2, 3].filter((idx) => Boolean(state.visitedSteps[idx])).length;
+      const scanned = Boolean((state.noticeText || '').trim());
+      const allReviewed = visitedCount === 4 && scanned;
+      const el = $('railStatusLine');
+      if (el) {
+        el.innerHTML = `
+          <span><span class="status-dot ${allReviewed ? 'ready' : ''}"></span>Based on <strong>${visitedCount} of 4</strong> sections viewed</span>
+          <span>${scanned ? 'Notice scanned' : 'Notice scanner not run yet'}</span>
+        `;
+      }
+    }
+
     function renderRuleCheckboxes(stepNum) {
       const rules = getActiveRules().filter((r) => r.step === stepNum);
+      const bulkBar = rules.length > 1 ? `
+        <div class="bulk-actions">
+          <button type="button" data-bulk-step="${stepNum}" data-bulk-mode="all">Select all visible</button>
+          <button type="button" class="ghost" data-bulk-step="${stepNum}" data-bulk-mode="none">Clear step</button>
+        </div>
+      ` : '';
       const boxes = rules.length
-        ? `<div class="option-grid">` + rules.map((r) => `
+        ? bulkBar + `<div class="option-grid">` + rules.map((r) => `
             <label class="option-card ${state.checks[r.id] ? 'selected' : ''}">
               <input type="checkbox" data-rule="${r.id}" ${state.checks[r.id] ? 'checked' : ''} />
               <span><span class="option-title">${r.title}</span><span class="option-sub">${r.section} • ${TIER_LABELS[r.severity]}</span></span>
@@ -1288,17 +1406,29 @@
       } else if (state.step === 3) {
         panel.innerHTML = `
           <h2>Notice Text Scanner</h2>
-          <p class="lead">Processed locally in your browser. Remove names and SSNs before pasting.</p>
-          <textarea class="scanner" id="noticeInput" placeholder="Paste denial notice or DDE excerpt to scan locally...">${state.noticeText}</textarea>
+          <p class="lead">Processed locally in your browser. Raw PDFs and pasted text are never saved.</p>
+          <div class="pdf-upload-bar">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <label class="upload-btn" for="pdfFileInput">Upload PDF (Scrubbed Locally)</label>
+              <input type="file" id="pdfFileInput" accept="application/pdf,.pdf" />
+              <span class="pdf-status" id="pdfStatusText">Optional • Text stays in memory only</span>
+            </div>
+            <span style="font-size:11.5px;color:var(--text-soft);">Only checklist flags are saved if you click Save Progress.</span>
+            <div class="pdf-options">
+              <label><input type="checkbox" id="redactDatesCheck" ${state.redactDates ? 'checked' : ''} /> Redact dates (keeps Step 1 appeal window separate)</label>
+              <button type="button" id="rescrubTextBtn" style="padding:3px 9px;font-size:11.5px;">Re-scrub text</button>
+              ${state.lastRedactionBreakdown ? `<span id="redactionSummarySpan" style="color:var(--ok-text);font-weight:500;">${escapeHtml(state.lastRedactionBreakdown)}</span>` : '<span id="redactionSummarySpan"></span>'}
+            </div>
+          </div>
+          <textarea class="scanner" id="noticeInput" placeholder="Paste denial notice or DDE excerpt—or upload a text-based PDF above to auto-scrub obvious PHI...">${escapeHtml(state.noticeText)}</textarea>
           <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;">
             <div class="match-list" id="scannerChips" style="margin-top:0;">
-              ${state.scannerHits.length
-                ? state.scannerHits.map((h) => `<span class="match-chip">Suggested: ${h.label}</span>`).join('')
-                : '<span style="font-size:12px;color:var(--text-soft);">No trigger phrases matched yet.</span>'}
+              ${renderScannerChipsHtml(state.scannerHits)}
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               <button type="button" id="clearNoticeTextBtn" class="ghost">Clear Text</button>
-              <button type="button" id="applyScannerHitsBtn">Apply Suggested to Checklist</button>
+              <button type="button" id="applyScannerHitsBtn">Apply Suggested</button>
+              <button type="button" id="applyAndJumpBtn" class="primary">Apply &amp; View Summary →</button>
             </div>
           </div>
           ${renderRuleCheckboxes(4)}
@@ -1322,7 +1452,7 @@
                 `).join('')}
               </div>`
             : `<div class="callout warn">No issues flagged yet. Jump back to <strong>Medical &amp; Listings</strong> or <strong>Notice Scanner</strong> to mark anything that looks off.</div>`}
-          <textarea class="scanner" id="notesInput" style="min-height:110px;" placeholder="Add clinic dates, missed records, or questions...">${state.notes}</textarea>
+          <textarea class="scanner" id="notesInput" style="min-height:110px;" placeholder="Add clinic dates, missed records, or questions...">${escapeHtml(state.notes)}</textarea>
           <div class="toolbar" style="margin-top:12px;">
             <button type="button" class="primary" id="handoffCopyPacketBtn">Copy Full Packet</button>
             <button type="button" id="handoffCopyRedactedBtn">Copy Redacted Summary</button>
@@ -1344,6 +1474,12 @@
       const stageLabel = state.stage === 'initial' ? 'Initial Denial' : 'Reconsideration Denial';
       $('flagCount').textContent = String(flagged.length);
       $('trackSummary').textContent = `${TRACK_LABELS[state.track]} • ${stageLabel}`;
+      const stampEl = $('printStampMeta');
+      if (stampEl) {
+        const yr = $('rateYear').value;
+        const today = new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+        stampEl.textContent = `Scrubbed Local Review • ${TRACK_LABELS[state.track]} / ${stageLabel} (${yr} SGA) • Printed ${today} • No Raw PDF / PII Stored`;
+      }
 
       const visitedCount = [0, 1, 2, 3].filter((idx) => Boolean(state.visitedSteps[idx])).length;
       const scanned = Boolean((state.noticeText || '').trim());
@@ -1377,7 +1513,7 @@
         baseEl.style.display = 'none';
       }
 
-      $('flagsContainer').innerHTML = flagged.length
+      const nextFlagsHtml = flagged.length
         ? flagged.map((r) => `
             <div class="flag-item">
               <div class="flag-top">
@@ -1388,6 +1524,11 @@
             </div>
           `).join('')
         : '<div style="font-size:12.5px;color:var(--text-soft);padding:8px 0;">No DDS issues flagged yet. Check items on the left or scan notice text.</div>';
+      const fcEl = $('flagsContainer');
+      if (fcEl && fcEl._lastHtml !== nextFlagsHtml) {
+        fcEl.innerHTML = nextFlagsHtml;
+        fcEl._lastHtml = nextFlagsHtml;
+      }
 
       const flagsKey = getFlagsKey(flagged);
       const syncBanner = $('draftSyncBanner');
@@ -1436,11 +1577,19 @@
       $('mobileRailToggle').setAttribute('aria-expanded', 'false');
     });
 
+    function focusStepHeading() {
+      const h = $('stepPanel')?.querySelector('h2');
+      if (!h) return;
+      if (!h.hasAttribute('tabindex')) h.setAttribute('tabindex', '-1');
+      h.focus({ preventScroll: false });
+    }
+
     $('stepperInner').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-step]');
       if (!btn) return;
       state.step = Number(btn.dataset.step);
       renderAll();
+      focusStepHeading();
     });
 
     $('stepPanel').addEventListener('change', (e) => {
@@ -1448,6 +1597,11 @@
       if (t.name === 'track') { state.track = t.value; markDirty(); renderAll(); }
       else if (t.name === 'stage') { state.stage = t.value; state.stageChosen = true; markDirty(); renderAll(); }
       else if (t.id === 'blindCheck') { state.blind = t.checked; markDirty(); renderAll(); }
+      else if (t.id === 'pdfFileInput') {
+        const f = t.files && t.files[0];
+        handlePdfUpload(f);
+      }
+      else if (t.id === 'redactDatesCheck') { state.redactDates = t.checked; markDirty(); }
       else if (t.id === 'dliCheck') {
         state.dliMentioned = t.checked;
         $('dliCard')?.classList.toggle('selected', t.checked);
@@ -1478,7 +1632,14 @@
     });
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && $('yearMismatchBanner')) {
+      if (e.key !== 'Escape') return;
+      const rail = $('summaryRail');
+      if (rail && !rail.classList.contains('is-collapsed')) {
+        rail.classList.add('is-collapsed');
+        $('mobileRailToggle')?.setAttribute('aria-expanded', 'false');
+        return;
+      }
+      if ($('yearMismatchBanner')) {
         state.yearMismatchDismissed = true;
         $('yearMismatchBanner').remove();
       }
@@ -1502,9 +1663,43 @@
         renderStepPanel();
         return;
       }
+      const bulkBtn = e.target.closest('[data-bulk-step]');
+      if (bulkBtn) {
+        const sNum = Number(bulkBtn.dataset.bulkStep);
+        const mode = bulkBtn.dataset.bulkMode === 'all';
+        const stepRules = getActiveRules().filter((r) => r.step === sNum);
+        for (const r of stepRules) state.checks[r.id] = mode;
+        markDirty();
+        renderAll();
+        showToast(mode ? `Selected ${stepRules.length} item(s)` : 'Cleared step selections');
+        return;
+      }
+      if (e.target.id === 'rescrubTextBtn') {
+        const raw = state.noticeText || $('noticeInput')?.value || '';
+        if (!raw.trim()) { showToast('No text to re-scrub'); return; }
+        const res = scrubPhiText(raw, { redactDates: state.redactDates });
+        state.noticeText = res.scrubbed;
+        state.lastRedactionBreakdown = formatRedactionBreakdown(res.counts);
+        state.scannerHits = scanNoticeText(res.scrubbed);
+        markDirty();
+        renderAll();
+        showToast(`Re-scrubbed (${res.redactions} redaction${res.redactions === 1 ? '' : 's'})`);
+        return;
+      }
+      if (e.target.id === 'applyAndJumpBtn') {
+        if (state.scannerHits.length) {
+          for (const h of state.scannerHits) state.checks[h.key] = true;
+          markDirty();
+        }
+        state.step = 4;
+        renderAll();
+        showToast(state.scannerHits.length ? `Applied ${state.scannerHits.length} suggestion(s) — showing summary` : 'Showing summary');
+        return;
+      }
       if (e.target.id === 'clearNoticeTextBtn') {
         state.noticeText = '';
         state.scannerHits = [];
+        state.lastRedactionBreakdown = null;
         markDirty();
         renderAll();
         showToast('Cleared pasted notice text (checklist kept)');
@@ -1524,11 +1719,12 @@
       if (e.target.id === 'handoffCopyPacketBtn') { copyFullPacket(); return; }
       if (e.target.id === 'handoffCopyRedactedBtn') { copyRedactedSummary(); return; }
       if (e.target.id === 'handoffPrintBtn') { window.print(); return; }
-      if (e.target.id === 'prevBtn' && state.step > 0) { state.step--; renderAll(); }
+      if (e.target.id === 'prevBtn' && state.step > 0) { state.step--; renderAll(); focusStepHeading(); }
       if (e.target.id === 'nextBtn') {
         if (state.step < STEPS.length - 1) {
           state.step++;
           renderAll();
+          focusStepHeading();
         } else {
           showToast('Review complete — summary & drafts ready');
           document.querySelector('.sticky-summary')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -1609,7 +1805,7 @@
           notes: state.notes,
           lastSavedAt: stamp
         };
-        localStorage.setItem('dds_initial_recon_v2', JSON.stringify(payload));
+        localStorage.setItem('dds_initial_recon_v6', JSON.stringify(payload));
         state.lastSavedAt = stamp;
         state.hasUnsaved = false;
         updateSaveBadge();
@@ -1722,15 +1918,20 @@
       state.noticeDate = '';
       state.receiptDate = '';
       state.checks = {};
+      if (_activePdfTask && typeof _activePdfTask.destroy === 'function') {
+        try { _activePdfTask.destroy(); } catch (_) {}
+        _activePdfTask = null;
+      }
       state.noticeText = '';
       state.scannerHits = [];
+      state.lastRedactionBreakdown = null;
       state.notes = '';
       state.visitedSteps = { 0: true };
       state.lastSavedAt = null;
       state.hasUnsaved = false;
       DRAFT_STATE.customText = null;
       DRAFT_STATE.lastUndoText = null;
-      try { localStorage.removeItem('dds_initial_recon_v2'); } catch (_) {}
+      try { localStorage.removeItem('dds_initial_recon_v6'); localStorage.removeItem('dds_initial_recon_v2'); } catch (_) {}
       renderAll();
       showToast('Reset');
     });
@@ -1854,12 +2055,18 @@
         const count = Object.keys(tc.checks).filter((k) => tc.checks[k] && active.has(k)).length;
         return count >= tc.expectMinFlags;
       }).length;
-      $('assertionSummary').textContent = `${passed}/${TEST_CASES.length} passed`;
-      showToast(passed === TEST_CASES.length ? 'All self-tests passed' : `${passed}/${TEST_CASES.length} self-tests passed`);
+      const phiCheck = scrubPhiText('Dear Jane Doe, SSN 123-45-6789 email test@example.com');
+      const phiOk = phiCheck.scrubbed.includes('[REDACTED-SSN]') && phiCheck.scrubbed.includes('[REDACTED-EMAIL]') && phiCheck.scrubbed.includes('[REDACTED-NAME]');
+      const negCheck = scanNoticeText('There were no missing records or insufficient evidence.');
+      const negOk = negCheck.length === 0;
+      const total = TEST_CASES.length + 2;
+      const totalPassed = passed + (phiOk ? 1 : 0) + (negOk ? 1 : 0);
+      $('assertionSummary').textContent = `${totalPassed}/${total} passed (incl. PHI & negation)`;
+      showToast(totalPassed === total ? 'All self-tests passed' : `${totalPassed}/${total} self-tests passed`);
     });
 
     try {
-      const raw = localStorage.getItem('dds_initial_recon_v2');
+      const raw = localStorage.getItem('dds_initial_recon_v6') || localStorage.getItem('dds_initial_recon_v2');
       if (raw) {
         const saved = JSON.parse(raw);
         if (saved && typeof saved === 'object') {
@@ -1883,6 +2090,131 @@
         }
       }
     } catch (_) {}
+
+
+    // Local in-memory PDF extraction + client-side PHI scrubbing (never stored)
+    const PDFJS_CDN = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.min.mjs';
+    const PDFJS_WORKER_CDN = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.worker.min.mjs';
+    let _pdfjsPromise = null;
+    let _activePdfTask = null;
+
+    function formatRedactionBreakdown(counts) {
+      if (!counts) return '';
+      const parts = [];
+      if (counts.ssn) parts.push(`${counts.ssn} SSN/ID`);
+      if (counts.email) parts.push(`${counts.email} email`);
+      if (counts.phone) parts.push(`${counts.phone} phone`);
+      if (counts.name) parts.push(`${counts.name} name`);
+      if (counts.address) parts.push(`${counts.address} address`);
+      if (counts.dates) parts.push(`${counts.dates} date`);
+      return parts.length ? `Redacted: ${parts.join(', ')}` : 'No PHI patterns found';
+    }
+
+    function loadPdfJs() {
+      if (!_pdfjsPromise) {
+        _pdfjsPromise = import(PDFJS_CDN).then((mod) => {
+          if (mod && mod.GlobalWorkerOptions) {
+            mod.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_CDN;
+          }
+          return mod;
+        });
+      }
+      return _pdfjsPromise;
+    }
+
+    function scrubPhiText(raw, opts = {}) {
+      let text = String(raw || '');
+      let count = 0;
+      const counts = { ssn: 0, email: 0, phone: 0, name: 0, address: 0, dates: 0 };
+      const replaceAndCount = (re, token, cat) => {
+        text = text.replace(re, (...args) => {
+          count++;
+          if (cat) counts[cat]++;
+          return typeof token === 'function' ? token(...args) : token;
+        });
+      };
+
+      // SSNs (formatted & 9-digit)
+      replaceAndCount(/\b\d{3}[-\s]\d{2}[-\s]\d{4}\b/g, '[REDACTED-SSN]', 'ssn');
+      replaceAndCount(/\b\d{9}\b/g, '[REDACTED-ID]', 'ssn');
+      // Email addresses
+      replaceAndCount(/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g, '[REDACTED-EMAIL]', 'email');
+      // Phone numbers
+      replaceAndCount(/\b(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]\d{3}[-.\s]\d{4}\b/g, '[REDACTED-PHONE]', 'phone');
+      // Common claim / BNC / policy reference labels
+      replaceAndCount(/\b(BNC|Claim\s*(?:Number|No\.?|#)|Account\s*(?:Number|No\.?|#)|Case\s*(?:ID|No\.?|#))\s*[:#]?\s*[A-Z0-9-]{5,}/gi, (m, lbl) => `${lbl}: [REDACTED-ID]`, 'ssn');
+      // Salutation name lines (e.g. "Dear Jane Doe,")
+      replaceAndCount(/(^|\n)\s*(Dear\s+)([^\n,:;]{2,60})([,:])/gi, (m, p1, p2, p3, p4) => `${p1}${p2}[REDACTED-NAME]${p4}`, 'name');
+      // Simple US street address lines
+      replaceAndCount(/\b\d{1,6}\s+[A-Za-z0-9.\s]{2,30}\s+(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Drive|Dr|Lane|Ln|Court|Ct|Way|Parkway|Pkwy|Circle|Cir)\.?(?:\s*(?:Apt|Suite|Ste|Unit|#)\s*[A-Za-z0-9-]+)?\b/gi, '[REDACTED-ADDRESS]', 'address');
+      // City, ST ZIP blocks
+      replaceAndCount(/\b[A-Z][a-zA-Z.\s]{1,25},\s*[A-Z]{2}\s+\d{5}(?:-\d{4})?\b/g, '[REDACTED-CITY-ZIP]', 'address');
+      // Explicit DOB / Date of Birth labels
+      replaceAndCount(/\b(DOB|Date\s+of\s+Birth)\s*[:#]?\s*\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}\b/gi, (m, lbl) => `${lbl}: [REDACTED-DOB]`, 'dates');
+      // Optional date redaction (DOBs / service dates)
+      if (opts.redactDates) {
+        replaceAndCount(/\b(?:0?[1-9]|1[0-2])\/(?:0?[1-9]|[12]\d|3[01])\/(?:19|20)\d{2}\b/g, '[REDACTED-DATE]', 'dates');
+        replaceAndCount(/\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\s+\d{1,2},\s+(?:19|20)\d{2}\b/gi, '[REDACTED-DATE]', 'dates');
+      }
+
+      return { scrubbed: text.trim(), redactions: count, counts };
+    }
+
+    async function handlePdfUpload(file) {
+      const statusEl = $('pdfStatusText');
+      if (!file) return;
+      if (statusEl) {
+        statusEl.className = 'pdf-status';
+        statusEl.textContent = 'Reading PDF locally…';
+      }
+      let buffer = null;
+      try {
+        buffer = await file.arrayBuffer();
+        const pdfjsLib = await loadPdfJs();
+        const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(buffer) });
+        _activePdfTask = loadingTask;
+        const pdf = await loadingTask.promise;
+        const pageTexts = [];
+        for (let i = 1; i <= pdf.numPages; i++) {
+          const page = await pdf.getPage(i);
+          const content = await page.getTextContent();
+          const line = content.items.map((it) => (it && typeof it.str === 'string' ? it.str : '')).join(' ');
+          pageTexts.push(line);
+        }
+        const rawText = pageTexts.join('\n\n').replace(/[ \t]{2,}/g, ' ').trim();
+        if (!rawText) {
+          if (statusEl) {
+            statusEl.className = 'pdf-status warn';
+            statusEl.textContent = 'No selectable text found (may be a scanned image PDF). Try pasting text instead.';
+          }
+          showToast('Scanned image PDF detected — no text to extract');
+          return;
+        }
+        const { scrubbed, redactions, counts } = scrubPhiText(rawText, { redactDates: state.redactDates });
+        state.noticeText = scrubbed;
+        state.lastRedactionBreakdown = formatRedactionBreakdown(counts);
+        state.scannerHits = scanNoticeText(scrubbed);
+        markDirty();
+        renderAll();
+        const updatedStatus = $('pdfStatusText');
+        if (updatedStatus) {
+          updatedStatus.className = 'pdf-status ok';
+          updatedStatus.textContent = `Extracted ${pdf.numPages} page${pdf.numPages === 1 ? '' : 's'} • ${redactions} PHI item${redactions === 1 ? '' : 's'} redacted. Review text before scanning.`;
+        }
+        showToast(`PDF scrubbed locally (${redactions} redaction${redactions === 1 ? '' : 's'})`);
+      } catch (err) {
+        if (statusEl) {
+          statusEl.className = 'pdf-status warn';
+          statusEl.textContent = 'Could not load PDF reader (offline or blocked CDN). You can still paste text below.';
+        }
+        showToast('PDF extraction unavailable — paste text manually');
+      } finally {
+        _activePdfTask = null;
+        buffer = null;
+        const input = $('pdfFileInput');
+        if (input) input.value = '';
+      }
+    }
 
     renderAll();
   </script>
