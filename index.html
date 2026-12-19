@@ -3,7 +3,7 @@
 <head>
   <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Social Security Initial &amp; Reconsideration DDS Issue Checker (2026/2027) — v2</title>
+  <title>Social Security Initial &amp; Reconsideration DDS Issue Checker (2026/2027) — v3</title>
   <style>
     :root {
       --bg: #f4f6f8;
@@ -165,6 +165,18 @@
       border-color: var(--accent-border);
       color: var(--accent-hover);
       font-weight: 600;
+    }
+
+    .step-count {
+      display: inline-block;
+      margin-left: 5px;
+      padding: 0 6px;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      font-variant-numeric: tabular-nums;
     }
 
     .layout {
@@ -961,30 +973,40 @@
       return d;
     }
 
+    function toLocalIsoDate(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
     function formatShortDate(d) {
       if (!d) return '';
       return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
     }
 
-    function renderDeadlineAnchorHtml() {
+    function buildDeadlineResultsInnerHtml() {
       const hasNotice = Boolean(state.noticeDate);
       const hasReceipt = Boolean(state.receiptDate);
       const baseDate = hasReceipt ? addDays(state.receiptDate, 0) : (hasNotice ? addDays(state.noticeDate, 5) : null);
+      if (!baseDate) return '';
       const baseLabel = hasReceipt ? 'your entered mail receipt date' : 'notice date + 5-day mail presumption';
+      const day60 = addDays(toLocalIsoDate(baseDate), 60);
+      return `
+        <div class="deadline-box">
+          <strong>~${formatShortDate(day60)} (est.)</strong>
+          Rough 60-day appeal window (from ${baseLabel}). Always confirm the exact date printed on your notice.
+        </div>
+      `;
+    }
 
-      let resultsHtml = '';
-      if (baseDate) {
-        const day60 = addDays(baseDate.toISOString().slice(0, 10), 60);
-        resultsHtml = `
-          <div class="deadline-results">
-            <div class="deadline-box">
-              <strong>~${formatShortDate(day60)} (est.)</strong>
-              Rough 60-day appeal window (from ${baseLabel}). Always confirm the exact date printed on your notice.
-            </div>
-          </div>
-        `;
-      }
+    function updateDeadlineResultsDom() {
+      const el = $('deadlineResults');
+      if (!el) return;
+      el.innerHTML = buildDeadlineResultsInnerHtml();
+    }
 
+    function renderDeadlineAnchorHtml() {
       return `
         <div class="callout" style="background:var(--surface-subtle);border-color:var(--border);margin-top:12px;">
           <strong>Optional Notice-Date Anchor (estimates only)</strong>
@@ -1001,7 +1023,7 @@
               <input type="date" id="receiptDateInput" value="${state.receiptDate}">
             </div>
           </div>
-          ${resultsHtml}
+          <div class="deadline-results" id="deadlineResults">${buildDeadlineResultsInnerHtml()}</div>
         </div>
       `;
     }
@@ -1163,10 +1185,23 @@
       return boxes + renderHiddenRulesNote(stepNum);
     }
 
+    function getStepCheckedCount(stepIndex) {
+      const stepNum = stepIndex + 1;
+      if (stepNum < 2 || stepNum > 4) return 0;
+      const activeIds = new Set(getActiveRules().filter((r) => r.step === stepNum).map((r) => r.id));
+      let count = 0;
+      for (const id of activeIds) {
+        if (state.checks[id]) count++;
+      }
+      return count;
+    }
+
     function renderStepper() {
-      $('stepperInner').innerHTML = STEPS.map((label, i) => `
-        <button type="button" class="step-btn" data-step="${i}" aria-current="${state.step === i ? 'step' : 'false'}">${label}</button>
-      `).join('');
+      $('stepperInner').innerHTML = STEPS.map((label, i) => {
+        const cnt = getStepCheckedCount(i);
+        const badge = cnt > 0 ? `<span class="step-count">${cnt}</span>` : '';
+        return `<button type="button" class="step-btn" data-step="${i}" aria-current="${state.step === i ? 'step' : 'false'}">${label}${badge}</button>`;
+      }).join('');
     }
 
     function renderYearBannerIfNeeded() {
@@ -1192,11 +1227,11 @@
 
       if (state.step === 0) {
         const dliReminder = state.track === 'SSDI' ? `
-          <label class="option-card ${state.dliMentioned ? 'selected' : ''}" style="margin-top:8px;">
+          <label class="option-card ${state.dliMentioned ? 'selected' : ''}" id="dliCard" style="margin-top:8px;">
             <input type="checkbox" id="dliCheck" ${state.dliMentioned ? 'checked' : ''} />
             <span><span class="option-title">Notice mentions insufficient work credits / Date Last Insured (DLI)</span><span class="option-sub">Helps separate technical SSDI eligibility denials from medical DDS issues.</span></span>
           </label>
-          ${state.dliMentioned ? `<div class="callout warn" style="margin-top:8px;"><strong>AOD vs. DLI Context:</strong> If SSA says you were not insured after your DLI, medical evidence must show your disability began <em>on or before</em> that DLI date (your Alleged Onset Date matters).</div>` : ''}
+          <div class="callout warn" id="dliCallout" style="margin-top:8px;${state.dliMentioned ? '' : 'display:none;'}"><strong>AOD vs. DLI Context:</strong> If SSA says you were not insured after your DLI, medical evidence must show your disability began <em>on or before</em> that DLI date (your Alleged Onset Date matters).</div>
         ` : '';
 
         panel.innerHTML = `
@@ -1413,9 +1448,16 @@
       if (t.name === 'track') { state.track = t.value; markDirty(); renderAll(); }
       else if (t.name === 'stage') { state.stage = t.value; state.stageChosen = true; markDirty(); renderAll(); }
       else if (t.id === 'blindCheck') { state.blind = t.checked; markDirty(); renderAll(); }
-      else if (t.id === 'dliCheck') { state.dliMentioned = t.checked; markDirty(); renderAll(); }
-      else if (t.id === 'noticeDateInput') { state.noticeDate = t.value; markDirty(); renderStepPanel(); }
-      else if (t.id === 'receiptDateInput') { state.receiptDate = t.value; markDirty(); renderStepPanel(); }
+      else if (t.id === 'dliCheck') {
+        state.dliMentioned = t.checked;
+        $('dliCard')?.classList.toggle('selected', t.checked);
+        const c = $('dliCallout');
+        if (c) c.style.display = t.checked ? '' : 'none';
+        markDirty();
+        renderSummary();
+      }
+      else if (t.id === 'noticeDateInput') { state.noticeDate = t.value; markDirty(); updateDeadlineResultsDom(); }
+      else if (t.id === 'receiptDateInput') { state.receiptDate = t.value; markDirty(); updateDeadlineResultsDom(); }
       else if (t.dataset.rule) {
         state.checks[t.dataset.rule] = t.checked;
         if (t.dataset.rule === 'old_or_bad_prw' || t.dataset.rule === 'grid_rule_missed') {
@@ -1423,7 +1465,22 @@
         }
         t.closest('.option-card')?.classList.toggle('selected', t.checked);
         markDirty();
+        renderStepper();
         renderSummary();
+      }
+    });
+
+    $('stepPanel').addEventListener('keydown', (e) => {
+      if (e.target.id === 'noticeInput' && (e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        $('applyScannerHitsBtn')?.click();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && $('yearMismatchBanner')) {
+        state.yearMismatchDismissed = true;
+        $('yearMismatchBanner').remove();
       }
     });
 
@@ -1813,7 +1870,14 @@
           if (typeof saved.dliMentioned === 'boolean') state.dliMentioned = saved.dliMentioned;
           if (typeof saved.noticeDate === 'string') state.noticeDate = saved.noticeDate;
           if (typeof saved.receiptDate === 'string') state.receiptDate = saved.receiptDate;
-          if (saved.checks && typeof saved.checks === 'object') state.checks = saved.checks;
+          if (saved.checks && typeof saved.checks === 'object') {
+            const validIds = new Set(RULES.map((r) => r.id));
+            const cleaned = {};
+            for (const [k, v] of Object.entries(saved.checks)) {
+              if (validIds.has(k) && Boolean(v)) cleaned[k] = true;
+            }
+            state.checks = cleaned;
+          }
           if (typeof saved.notes === 'string') state.notes = saved.notes;
           if (typeof saved.lastSavedAt === 'string') state.lastSavedAt = saved.lastSavedAt;
         }
