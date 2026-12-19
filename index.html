@@ -3,7 +3,7 @@
 <head>
   <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Social Security Initial &amp; Reconsideration DDS Issue Checker (2026/2027) — v3</title>
+  <title>Social Security Initial &amp; Reconsideration DDS Issue Checker (2026/2027) — v4</title>
   <style>
     :root {
       --bg: #f4f6f8;
@@ -680,7 +680,7 @@
           <div>
             <div style="font-size:12px;color:var(--text-muted);font-weight:600;display:flex;align-items:center;gap:6px;">
               POSSIBLE DDS ISSUES
-              <span style="font-size:10px;padding:1px 6px;border-radius:999px;background:var(--accent-soft);color:var(--accent-hover);border:1px solid var(--accent-border);">Rep / File View</span>
+              <span style="font-size:10px;padding:1px 6px;border-radius:999px;background:var(--accent-soft);color:var(--accent-hover);border:1px solid var(--accent-border);">Review Notes</span>
             </div>
             <div style="font-size:12px;color:var(--text-soft);" id="trackSummary">Title II (SSDI) • Initial Denial</div>
           </div>
@@ -708,7 +708,7 @@
 
         <div class="toolbar" style="margin-top:8px;">
           <button type="button" id="copyMemberBtn">Copy Member Summary</button>
-          <button type="button" id="copyRepBtn" class="primary">Copy Rep Notes</button>
+          <button type="button" id="copyRepBtn" class="primary">Copy Review Notes</button>
           <button type="button" id="copyPacketBtn">Copy Full Packet</button>
           <button type="button" id="copyRedactedBtn" title="Strip free-text notes &amp; pasted notice text for safe sharing">Copy Redacted Summary</button>
           <button type="button" id="resetBtn" class="ghost">Start Over</button>
@@ -1658,7 +1658,7 @@
     async function copyRepNotes() {
       const flagged = getFlaggedRules();
       const text = flagged.map((r) => `[${TIER_LABELS[r.severity].toUpperCase()}] ${r.title}: ${r.repQ} (Policy: ${r.policyRef})`).join('\n') || 'No flags.';
-      await copyToClipboard(text, 'Copied rep notes');
+      await copyToClipboard(text, 'Copied review notes');
     }
 
     async function copyFullPacket() {
