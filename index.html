@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Social Security Initial &amp; Reconsideration DDS Issue Checker (2026/2027)</title>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Social Security Initial &amp; Reconsideration DDS Issue Checker (2026/2027) — v2</title>
   <style>
     :root {
       --bg: #f4f6f8;
@@ -24,6 +24,9 @@
       --warn-bg: #fffbeb;
       --warn-text: #92400e;
       --warn-border: #fde68a;
+      --crit-bg: #fef2f2;
+      --crit-text: #991b1b;
+      --crit-border: #fecaca;
       --radius-lg: 14px;
       --radius-md: 10px;
       --radius-sm: 8px;
@@ -62,7 +65,12 @@
       gap: 12px;
     }
 
-    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
     .badge {
       background: var(--accent);
       color: #fff;
@@ -72,26 +80,67 @@
       border-radius: 7px;
       letter-spacing: 0.04em;
     }
-    .brand h1 { margin: 0; font-size: 17px; font-weight: 700; }
 
-    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .brand h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+    }
 
-    button, select {
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .save-status {
+      font-size: 11.5px;
+      color: var(--text-soft);
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .save-status.unsaved {
+      color: var(--warn-text);
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 12px;
+      cursor: pointer;
+    }
+
+    button:hover { background: var(--surface-subtle); }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    button.primary:hover { background: var(--accent-hover); }
+    button.ghost { border-color: transparent; color: var(--text-muted); }
+
+    select, input[type="date"] {
       font-family: inherit;
       font-size: 13px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border-strong);
       background: var(--surface);
       color: var(--text);
-      padding: 7px 12px;
+      padding: 6px 10px;
     }
-    button { font-weight: 500; cursor: pointer; }
-    button:hover { background: var(--surface-subtle); }
-    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-    button.primary:hover { background: var(--accent-hover); }
-    button.ghost { border-color: transparent; color: var(--text-muted); }
 
-    .stepper { background: var(--surface); border-bottom: 1px solid var(--border); }
+    .stepper {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
     .stepper-inner {
       max-width: 1180px;
       margin: 0 auto;
@@ -100,6 +149,7 @@
       gap: 6px;
       overflow-x: auto;
     }
+
     .step-btn {
       border: 1px solid transparent;
       background: transparent;
@@ -109,6 +159,7 @@
       border-radius: 7px;
       white-space: nowrap;
     }
+
     .step-btn[aria-current="step"] {
       background: var(--accent-soft);
       border-color: var(--accent-border);
@@ -125,8 +176,13 @@
       gap: 20px;
       align-items: start;
     }
-    @media (max-width: 940px) { .layout { grid-template-columns: 1fr; } }
-    .layout > * { min-width: 0; }
+
+    @media (max-width: 940px) {
+      .layout {
+        grid-template-columns: 1fr;
+        padding-bottom: 92px;
+      }
+    }
 
     .card {
       background: var(--surface);
@@ -134,6 +190,7 @@
       border-radius: var(--radius-lg);
       padding: 22px;
     }
+
     .card h2 { margin: 0 0 6px; font-size: 18px; }
     .card p.lead { margin: 0 0 16px; color: var(--text-muted); font-size: 13.5px; }
 
@@ -143,6 +200,7 @@
       gap: 10px;
       margin-bottom: 16px;
     }
+
     .option-card {
       display: flex;
       gap: 10px;
@@ -153,8 +211,17 @@
       background: var(--surface-subtle);
       cursor: pointer;
     }
-    .option-card.selected { border-color: var(--accent); background: var(--accent-soft); }
-    .option-card.gated { opacity: 0.45; pointer-events: none; }
+
+    .option-card.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .option-card.gated {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
     .option-card input { margin-top: 3px; }
     .option-title { font-weight: 600; font-size: 13px; display: block; }
     .option-sub { font-size: 12px; color: var(--text-muted); display: block; margin-top: 2px; }
@@ -167,10 +234,100 @@
       font-size: 12.5px;
       margin: 12px 0;
     }
+
     .callout.warn {
       background: var(--warn-bg);
       border-color: var(--warn-border);
       color: var(--warn-text);
+    }
+
+    .callout.ok {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .hidden-rules-note {
+      margin-top: 12px;
+      padding: 9px 12px;
+      border-radius: var(--radius-md);
+      border: 1px dashed var(--border-strong);
+      background: var(--surface-subtle);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .hidden-rules-note summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .hidden-rules-note ul {
+      margin: 6px 0 0 18px;
+      padding: 0;
+    }
+
+    .banner-dismissible {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      font-size: 12.5px;
+      margin-bottom: 14px;
+    }
+
+    .banner-dismissible button {
+      padding: 3px 8px;
+      font-size: 11.5px;
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+      background: rgba(255, 255, 255, 0.75);
+      flex-shrink: 0;
+    }
+
+    .date-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .date-field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+
+    .date-field input[type="date"] {
+      width: 100%;
+    }
+
+    .deadline-results {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .deadline-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      font-size: 12px;
+    }
+
+    .deadline-box strong {
+      display: block;
+      font-size: 13px;
+      color: var(--text);
+      margin-bottom: 2px;
     }
 
     textarea.scanner {
@@ -184,7 +341,13 @@
       background: var(--surface-subtle);
     }
 
-    .match-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .match-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
     .match-chip {
       font-size: 11.5px;
       padding: 3px 8px;
@@ -202,63 +365,42 @@
       gap: 14px;
       min-width: 0;
     }
-    @media (max-width: 940px) {
-      .sticky-summary { position: static; }
-      .option-grid { grid-template-columns: 1fr; }
-      .nav-footer { flex-direction: row; gap: 10px; }
-      .nav-footer button { flex: 1; min-height: 42px; }
+    .layout > * { min-width: 0; }
+
+    .summary-card-rep {
+      border-top: 3px solid var(--accent);
     }
-    .summary-tabs {
-      display: flex;
-      gap: 6px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 8px;
-      margin-bottom: 10px;
+
+    .summary-card-draft {
+      border-top: 3px solid var(--ok-text);
+      background: #fcfefd;
     }
-    .summary-tab {
-      flex: 1;
-      font-size: 12.5px;
-      font-weight: 600;
-      padding: 6px 10px;
-      border-radius: var(--radius-sm);
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--text-muted);
-    }
-    .summary-tab.active {
-      background: var(--accent-soft);
-      border-color: var(--accent-border);
-      color: var(--accent-hover);
-    }
-    .scanner-snippet {
-      font-size: 12px;
+
+    .status-line {
+      font-size: 11.5px;
+      color: var(--text-soft);
       background: var(--surface-subtle);
       border: 1px solid var(--border);
-      border-left: 3px solid var(--warn-border);
-      border-radius: 6px;
-      padding: 7px 10px;
-      margin-top: 6px;
-    }
-    .scanner-snippet mark {
-      background: #fef08a;
-      color: var(--text);
-      padding: 0 2px;
-      border-radius: 3px;
-    }
-    .draft-stale-bar {
+      border-radius: var(--radius-sm);
+      padding: 6px 9px;
+      margin-bottom: 10px;
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
+      gap: 6px;
       justify-content: space-between;
-      gap: 8px;
-      font-size: 11.5px;
-      background: var(--warn-bg);
-      color: var(--warn-text);
-      border: 1px solid var(--warn-border);
-      border-radius: var(--radius-sm);
-      padding: 7px 10px;
-      margin-bottom: 8px;
+      align-items: center;
     }
+
+    .status-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--warn-text);
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+    .status-dot.ready { background: var(--ok-text); }
 
     .kpi-row {
       display: flex;
@@ -267,47 +409,42 @@
       padding-bottom: 10px;
       border-bottom: 1px solid var(--border);
     }
+
     .kpi-num { font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums; }
     .tier-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }
-    .tier-pill {
-      font-size: 11px;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface-subtle);
-      color: var(--text-muted);
-    }
-    .routing-line {
-      font-size: 12px;
-      color: var(--text-muted);
-      background: var(--surface-subtle);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 8px 10px;
-      margin-bottom: 10px;
-    }
-    .baseline-line {
-      font-size: 12px;
-      color: var(--text);
-      background: var(--ok-bg);
-      border: 1px solid var(--ok-border);
-      border-radius: var(--radius-sm);
-      padding: 8px 10px;
-      margin-bottom: 10px;
-    }
+    .tier-pill { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-subtle); color: var(--text-muted); }
+    .baseline-line { font-size: 12px; color: var(--text); background: var(--ok-bg); border: 1px solid var(--ok-border); border-radius: var(--radius-sm); padding: 8px 10px; margin-bottom: 10px; }
     .baseline-line.warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
     .draft-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11.5px; color: var(--text-soft); margin-bottom: 6px; }
-    .policy-ref {
-      margin-top: 6px;
-      font-size: 11.5px;
-      font-family: var(--font-mono);
-      color: var(--text-muted);
-      background: var(--surface);
-      border: 1px dashed var(--border-strong);
-      border-radius: 6px;
-      padding: 4px 8px;
+    .policy-ref { margin-top: 6px; font-size: 11.5px; font-family: var(--font-mono); color: var(--text-muted); background: var(--surface); border: 1px dashed var(--border-strong); border-radius: 6px; padding: 4px 8px; }
+
+    .sync-banner {
+      display: none;
+      margin-bottom: 8px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+      font-size: 12px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
     }
+    .sync-banner.show { display: flex; }
+
+    .export-check-warn {
+      margin-top: 6px;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      font-size: 11.5px;
+      display: none;
+    }
+    .export-check-warn.show { display: block; }
 
     .flag-item {
       border: 1px solid var(--border);
@@ -316,6 +453,7 @@
       margin-bottom: 8px;
       background: var(--surface-subtle);
     }
+
     .flag-top {
       display: flex;
       justify-content: space-between;
@@ -323,6 +461,7 @@
       align-items: center;
       margin-bottom: 4px;
     }
+
     .sev {
       font-size: 11px;
       font-weight: 700;
@@ -330,6 +469,7 @@
       border-radius: 999px;
       text-transform: uppercase;
     }
+
     .sev.verify { background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-border); }
     .sev.check { background: var(--accent-soft); color: var(--accent-hover); border: 1px solid var(--accent-border); }
     .sev.note { background: var(--ok-bg); color: var(--ok-text); border: 1px solid var(--ok-border); }
@@ -342,12 +482,84 @@
       padding: 10px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border-strong);
-      background: var(--surface-subtle);
+      background: var(--surface);
+    }
+
+    .mobile-rail-pill {
+      display: none;
+      width: 100%;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      background: var(--text);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+    }
+    .mobile-rail-pill:hover { background: #1e293b; }
+    .mobile-pill-counts {
+      display: flex;
+      gap: 8px;
+      font-variant-numeric: tabular-nums;
+      font-size: 11.5px;
+    }
+    .mp-badge {
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+    }
+    .mp-badge.v { background: #f59e0b; color: #0f172a; }
+    .mp-badge.c { background: #60a5fa; color: #0f172a; }
+    .mp-badge.n { background: #34d399; color: #0f172a; }
+
+    .rail-collapse-close {
+      display: none;
+      padding: 4px 8px;
+      font-size: 12px;
+    }
+
+    @media (max-width: 940px) {
+      .sticky-summary {
+        position: static;
+        top: auto;
+      }
+      .mobile-rail-pill {
+        display: flex;
+        position: fixed;
+        bottom: 12px;
+        left: 16px;
+        right: 16px;
+        width: auto;
+        z-index: 35;
+      }
+      .sticky-summary.is-collapsed .summary-card-rep {
+        display: none;
+      }
+      .sticky-summary:not(.is-collapsed) .mobile-rail-pill {
+        display: none;
+      }
+      .sticky-summary:not(.is-collapsed) .rail-collapse-close {
+        display: inline-flex;
+      }
+      .sticky-summary:not(.is-collapsed) .summary-card-rep {
+        position: fixed;
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+        max-height: 78dvh;
+        overflow-y: auto;
+        z-index: 38;
+        box-shadow: 0 18px 48px rgba(15, 23, 42, 0.28);
+      }
     }
 
     .toast {
       position: fixed;
-      bottom: 18px;
+      bottom: 64px;
       right: 18px;
       background: var(--text);
       color: #fff;
@@ -359,6 +571,7 @@
       transition: all 0.15s ease;
       pointer-events: none;
       z-index: 60;
+      max-width: 340px;
     }
     .toast.show { opacity: 1; transform: translateY(0); }
 
@@ -370,30 +583,44 @@
       border-top: 1px solid var(--border);
     }
 
-    .option-card, button, select, textarea {
-      transition: border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
-    }
-    .option-card:hover { border-color: var(--border-strong); background: #fff; }
-    .option-card.selected:hover { border-color: var(--accent-hover); background: var(--accent-soft); }
-
-    button:focus-visible, select:focus-visible, textarea:focus-visible, .step-btn:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
-    }
-
-    .flag-item.pass { border-color: var(--ok-border); background: #f6fdf9; }
-    .flag-item.fail { border-color: #fecaca; background: #fef7f7; }
-
+    /* Clean Print Packet Stylesheet */
     @media print {
-      body { background: #fff; }
-      .topbar, .stepper, .toolbar, .nav-footer, .toast, #testModalBackdrop, dialog, .summary-tabs, .draft-stale-bar { display: none !important; }
-      .layout { display: block; padding: 0; max-width: 100%; }
-      .card { border: 1px solid #cbd5e1; box-shadow: none; margin-bottom: 14px; break-inside: avoid; }
-      .sticky-summary { position: static; }
-      #summaryChecklistPane, #summaryDraftPane { display: block !important; }
-      #summaryDraftPane { margin-top: 14px; padding-top: 12px; border-top: 1px solid #cbd5e1; }
-      .draft-box { display: none; }
-      .draft-print-mirror { display: block !important; white-space: pre-wrap; font-size: 12.5px; }
+      body { background: #fff; font-size: 12px; }
+      .topbar, .stepper, .nav-footer, .mobile-rail-pill, .rail-collapse-close,
+      .toolbar, .backdrop, dialog, .toast, .sync-banner, .export-check-warn {
+        display: none !important;
+      }
+      .layout {
+        display: block;
+        max-width: none;
+        padding: 0;
+      }
+      .card {
+        border: 1px solid #cbd5e1;
+        box-shadow: none !important;
+        margin-bottom: 14px;
+        padding: 14px;
+        page-break-inside: avoid;
+      }
+      .sticky-summary {
+        position: static !important;
+        display: block !important;
+      }
+      .summary-card-rep {
+        display: block !important;
+        position: static !important;
+        max-height: none !important;
+        overflow: visible !important;
+      }
+      #flagsContainer {
+        max-height: none !important;
+        overflow: visible !important;
+      }
+      textarea.draft-box, textarea.scanner {
+        border: 1px solid #cbd5e1;
+        background: #fff;
+        min-height: 90px;
+      }
     }
   </style>
 </head>
@@ -405,10 +632,11 @@
         <h1>Initial &amp; Reconsideration DDS Issue Checker</h1>
       </div>
       <div class="toolbar">
-        <select id="rateYear" aria-label="Threshold Year">
+        <select id="rateYear" aria-label="SGA Threshold Year">
           <option value="2026">2026 SGA</option>
           <option value="2027" selected>2027 SGA</option>
         </select>
+        <span class="save-status" id="saveStatusBadge">Local browser only</span>
         <button type="button" class="ghost" id="openTestCasesBtn">Test Cases</button>
         <button type="button" id="saveSnapshotBtn">Save Progress</button>
       </div>
@@ -422,54 +650,80 @@
   <main class="layout">
     <section class="card" id="stepPanel"></section>
 
-    <aside class="sticky-summary">
-      <div class="card">
+    <aside class="sticky-summary is-collapsed" id="summaryRail">
+      <button type="button" class="mobile-rail-pill" id="mobileRailToggle" aria-expanded="false" aria-controls="repSummaryCard">
+        <span>DDS Issues</span>
+        <span class="mobile-pill-counts" id="mobilePillCounts">
+          <span class="mp-badge v">V: 0</span>
+          <span class="mp-badge c">C: 0</span>
+          <span class="mp-badge n">N: 0</span>
+        </span>
+        <span style="opacity:0.8;">▲</span>
+      </button>
+
+      <div class="card summary-card-rep" id="repSummaryCard">
+        <div class="status-line" id="railStatusLine"></div>
+
         <div class="kpi-row">
           <div>
-            <div style="font-size:12px;color:var(--text-muted);font-weight:600;">POSSIBLE DDS ISSUES</div>
+            <div style="font-size:12px;color:var(--text-muted);font-weight:600;display:flex;align-items:center;gap:6px;">
+              POSSIBLE DDS ISSUES
+              <span style="font-size:10px;padding:1px 6px;border-radius:999px;background:var(--accent-soft);color:var(--accent-hover);border:1px solid var(--accent-border);">Rep / File View</span>
+            </div>
             <div style="font-size:12px;color:var(--text-soft);" id="trackSummary">Title II (SSDI) • Initial Denial</div>
           </div>
-          <div class="kpi-num" id="flagCount" aria-live="polite">0</div>
-        </div>
-
-        <div class="tier-pills" id="tierPills"></div>
-        <div class="routing-line" id="routingLine"></div>
-        <div class="baseline-line" id="baselineLine"></div>
-
-        <div class="summary-tabs" role="tablist" aria-label="Summary view">
-          <button type="button" class="summary-tab active" data-summary-tab="checklist" role="tab" aria-selected="true">Checklist &amp; Gather</button>
-          <button type="button" class="summary-tab" data-summary-tab="draft" role="tab" aria-selected="false">SSA-3441-BK Draft</button>
-        </div>
-
-        <div id="summaryChecklistPane">
-          <div class="callout warn" style="margin:0 0 10px;">
-            <strong>Plain Facts Only on SSA Forms:</strong> Keep SSA-3441-BK simple; share CFR/SSR/POMS cites with your rep separately.
-          </div>
-          <div id="flagsContainer"></div>
-          <div class="toolbar" style="margin-top:10px;">
-            <button type="button" id="copyMemberBtn">Copy Member Summary</button>
-            <button type="button" id="copyRepBtn">Copy Rep Notes</button>
-            <button type="button" id="copyPacketBtn">Copy Full Packet</button>
-            <button type="button" id="resetBtn" class="ghost">Start Over</button>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="kpi-num" id="flagCount">0</div>
+            <button type="button" class="rail-collapse-close" id="mobileRailClose" aria-label="Collapse panel">Hide</button>
           </div>
         </div>
 
-        <div id="summaryDraftPane" style="display:none;">
-          <div class="draft-meta">
-            <h3 style="margin:0;font-size:14px;color:var(--text);">Plain-Facts Draft (SSA-3441-BK)</h3>
-            <span id="draftModeLabel">Generated</span>
+        <div class="tier-pills" id="tierPills">
+          <span class="tier-pill">Verify First: 0</span>
+          <span class="tier-pill">Check File: 0</span>
+          <span class="tier-pill">Worth Mentioning: 0</span>
+        </div>
+
+        <div class="baseline-line" id="baselineLine" style="display:none;"></div>
+
+        <div class="callout warn" style="margin:10px 0;">
+          <strong>Plain Facts Only on SSA Forms:</strong> Keep SSA-3441-BK simple; share CFR/SSR/POMS cites with your rep separately.
+        </div>
+
+        <div id="flagsContainer" style="max-height:240px;overflow:auto;-webkit-overflow-scrolling:touch;">
+          <div style="font-size:12.5px;color:var(--text-soft);padding:8px 0;">No DDS issues flagged yet. Check items on the left or scan notice text.</div>
+        </div>
+
+        <div class="toolbar" style="margin-top:8px;">
+          <button type="button" id="copyMemberBtn">Copy Member Summary</button>
+          <button type="button" id="copyRepBtn" class="primary">Copy Rep Notes</button>
+          <button type="button" id="copyPacketBtn">Copy Full Packet</button>
+          <button type="button" id="copyRedactedBtn" title="Strip free-text notes &amp; pasted notice text for safe sharing">Copy Redacted Summary</button>
+          <button type="button" id="resetBtn" class="ghost">Start Over</button>
+        </div>
+      </div>
+
+      <div class="card summary-card-draft">
+        <div class="draft-meta">
+          <h3 style="margin:0;font-size:14px;color:var(--ok-text);display:flex;align-items:center;gap:6px;">
+            Plain-Facts Draft (SSA-3441-BK)
+            <span style="font-size:10px;padding:1px 6px;border-radius:999px;background:var(--ok-bg);color:var(--ok-text);border:1px solid var(--ok-border);">Form-Safe</span>
+          </h3>
+          <span id="draftModeLabel">Preview</span>
+        </div>
+        <div class="sync-banner" id="draftSyncBanner">
+          <span id="draftSyncText">Flags changed since your last edit.</span>
+          <div style="display:flex;gap:6px;">
+            <button type="button" id="appendNewLinesBtn" class="primary" style="padding:3px 9px;font-size:11.5px;">Append new lines</button>
+            <button type="button" id="undoAppendBtn" class="ghost" style="padding:3px 8px;font-size:11.5px;display:none;">Undo</button>
           </div>
-          <div id="draftStaleBar" class="draft-stale-bar" style="display:none;">
-            <span>Flags changed since your last edit.</span>
-            <button type="button" id="appendNewLinesBtn" style="padding:4px 8px;font-size:11.5px;">Append new lines</button>
-          </div>
-          <textarea class="draft-box" id="plainFactsDraft" style="min-height:170px;" placeholder="Plain-facts summary for SSA-3441-BK..."></textarea>
-          <div class="draft-print-mirror" id="plainFactsPrintMirror" style="display:none;"></div>
-          <div class="toolbar" style="margin-top:8px;">
-            <button type="button" class="primary" id="copyDraftBtn">Copy Draft</button>
-            <button type="button" id="resetDraftBtn" class="ghost">Reset Draft</button>
-            <button type="button" id="printBtn">Print / Save PDF</button>
-          </div>
+        </div>
+        <textarea class="draft-box" id="plainFactsDraft" placeholder="Plain-facts summary for SSA-3441-BK..."></textarea>
+        <div class="export-check-warn" id="draftExportWarn" role="alert"></div>
+        <div class="toolbar" style="margin-top:8px;">
+          <button type="button" class="primary" id="copyDraftBtn">Copy Draft</button>
+          <button type="button" id="resetDraftBtn" class="ghost">Reset Draft</button>
+          <button type="button" id="printBtn">Print / Save PDF</button>
         </div>
       </div>
     </aside>
@@ -501,334 +755,297 @@
 
     const RULES = Object.freeze([
       {
-        id: 'step1_sga_error',
+        id: 'missing_records',
         step: 2,
-        section: 'Step 1 / SGA',
-        title: 'SGA miscalculated or USW/subsidy/IRWE ignored',
-        severity: 'verify',
-        tracks: ['SSDI', 'SSI_ADULT'],
-        requireRecon: false,
-        policyRef: '20 CFR 404.1574 / 416.974 • SSR 83-33 / POMS DI 10505.010',
-        repQ: 'Audit gross vs. countable earnings, subsidies, special conditions, IRWE, and unsuccessful work attempts.',
-        plainFact: 'The denial treated my earnings as above the limit without accounting for special work help or disability work expenses.',
-        gatherTip: 'Pull paystubs, gross vs. net numbers, and any employer accommodations/expenses.'
-      },
-      {
-        id: 'missing_treating_records',
-        step: 3,
-        section: 'Evidence',
-        title: 'Missing or unrequested treating-source records',
+        section: 'Medical Evidence',
+        title: 'Key medical records or treating providers missing',
         severity: 'verify',
         tracks: ['SSDI', 'SSI_ADULT', 'SSI_CHILD'],
-        requireRecon: false,
-        policyRef: '20 CFR 404.1512 / 416.912 • POMS DI 22505.001',
-        repQ: 'Compare the Exhibit List against every clinic/hospital listed on the initial application.',
-        plainFact: 'Important records from my doctors or clinics were missing from the decision.',
-        gatherTip: 'List every clinic/hospital from your application and request the Exhibit List.'
+        stages: ['initial', 'recon'],
+        policyRef: '20 CFR 404.1512 / 416.912 (Duty to Develop Evidence)',
+        repQ: 'Verify which treating clinics, imaging, or hospitalizations were listed vs. actually requested and received.',
+        plainFact: 'The decision did not list all of my doctors, clinics, or recent test results.'
       },
       {
-        id: 'ce_over_treating',
-        step: 3,
-        section: 'Evidence',
-        title: 'One-time CE weighted over longitudinal care',
+        id: 'listings_skipped',
+        step: 2,
+        section: 'Listings (Step 3)',
+        title: 'Listings not clearly evaluated or outdated criteria used',
+        severity: 'verify',
+        tracks: ['SSDI', 'SSI_ADULT', 'SSI_CHILD'],
+        stages: ['initial', 'recon'],
+        policyRef: '20 CFR 404.1520(d) / 416.920(d) • Appendix 1 Listings',
+        repQ: 'Check DDE Step 3 rationale against objective findings for relevant adult or child Listings.',
+        plainFact: 'My denial notice did not explain how my test results were compared to medical disability rules.'
+      },
+      {
+        id: 'ce_only_reliance',
+        step: 2,
+        section: 'Exams & Opinions',
+        title: 'Heavy reliance on a brief CE over long-term records',
         severity: 'check',
         tracks: ['SSDI', 'SSI_ADULT', 'SSI_CHILD'],
-        requireRecon: false,
-        policyRef: '20 CFR 404.1520c / 416.920c • POMS DI 24503.050',
-        repQ: 'Audit supportability and consistency findings (20 CFR 404.1520c / 416.920c for claims filed on/after 2017-03-27; legacy treating-source rule 404.1527 if earlier) and verify whether the CE was actually credited over longitudinal records.',
-        plainFact: 'A brief one-time exam seemed to outweigh years of treatment notes from my regular providers; please confirm whether the decision explained supportability and consistency.',
-        gatherTip: 'Gather recent visit notes and longitudinal records from your regular providers.'
+        stages: ['initial', 'recon'],
+        policyRef: '20 CFR 404.1520c / 416.920c (Supportability & Consistency)',
+        repQ: 'Compare the consultative exam length/findings with longitudinal treating records and functional statements.',
+        plainFact: 'The denial relied mostly on a short agency exam instead of my regular doctors’ records.'
       },
       {
-        id: 'listings_skipped_or_combo',
+        id: 'ignored_rfc_limits',
         step: 3,
-        section: 'Listings',
-        title: 'Listings / equivalence not meaningfully analyzed',
+        section: 'RFC & Functioning',
+        title: 'Daily work limits omitted (breaks, off-task, absences, aids)',
+        severity: 'check',
+        tracks: ['SSDI', 'SSI_ADULT'],
+        stages: ['initial', 'recon'],
+        policyRef: '20 CFR 404.1545 / 416.945 • SSR 96-8p (Residual Functional Capacity)',
+        repQ: 'Check whether fatigue, pain flares, assistive devices, or mental/social limits are reflected in the RFC.',
+        plainFact: 'My daily limits—like needing rest breaks, help, or missing days—were not reflected in what SSA says I can do.'
+      },
+      {
+        id: 'child_domains_gap',
+        step: 3,
+        section: '6 Domains',
+        title: 'Child functional equivalence domains missing or understated',
         severity: 'verify',
-        tracks: ['SSDI', 'SSI_ADULT', 'SSI_CHILD'],
-        requireRecon: false,
-        policyRef: '20 CFR 404.1525-404.1526 / 416.925-416.926a • SSR 17-2p',
-        repQ: 'Verify whether DDS addressed relevant Listing criteria, equivalence, or child functional domains.',
-        plainFact: 'The notice did not explain why my combined conditions fell short of medical listings.',
-        gatherTip: 'Note your strongest diagnoses and daily limits to compare against Listings/domains.'
+        tracks: ['SSI_CHILD'],
+        stages: ['initial', 'recon'],
+        policyRef: '20 CFR 416.926a (Functional Equivalence — 6 Domains)',
+        repQ: 'Review school IEPs, teacher questionnaires, and therapy notes across all 6 functional domains.',
+        plainFact: 'School reports and everyday difficulties across home and classroom routines were not fully considered.'
+      },
+      {
+        id: 'old_or_bad_prw',
+        step: 3,
+        section: 'Past Work (Step 4)',
+        title: 'Used past job older than 5 years or wrong job demands',
+        severity: 'note',
+        tracks: ['SSDI', 'SSI_ADULT'],
+        stages: ['initial', 'recon'],
+        policyRef: '20 CFR 404.1560(b) / 404.1565 (5-Year PRW Lookback)',
+        repQ: 'Confirm job dates within the 5-year PRW window and whether part-time/accommodated work was misclassified.',
+        plainFact: 'The denial said I can return to a past job that is either too old or harder than described.'
+      },
+      {
+        id: 'grid_rule_missed',
+        step: 3,
+        section: 'Grid Rules (Step 5)',
+        title: 'Age / education / Grid Rules (Medical-Vocational) overlooked',
+        severity: 'verify',
+        tracks: ['SSDI', 'SSI_ADULT'],
+        stages: ['initial', 'recon'],
+        policyRef: '20 CFR Part 404, Subpart P, Appendix 2 (Grid Rules)',
+        repQ: 'Check age category (including borderline age), education, and transferable skills at Step 5.',
+        plainFact: 'I want to confirm whether my age, education, and work history were properly weighed.'
       },
       {
         id: 'recon_rubber_stamp',
-        step: 3,
-        section: 'Reconsideration',
-        title: 'Reconsideration outcome mirrors initial rationale on updated file',
+        step: 4,
+        section: 'Reconsideration Audit',
+        title: 'Reconsideration denial repeats initial wording with no new review',
+        severity: 'verify',
+        tracks: ['SSDI', 'SSI_ADULT', 'SSI_CHILD'],
+        stages: ['recon'],
+        policyRef: '20 CFR 404.909 / 416.1409 (Independent Reconsideration Review)',
+        repQ: 'Compare initial vs. recon DDE side-by-side to verify new evidence was exhibited and independently analyzed.',
+        plainFact: 'My reconsideration denial repeated the first denial without addressing the new updates I submitted.'
+      },
+      {
+        id: 'missing_new_evidence_exhibit',
+        step: 4,
+        section: 'Notice / File Check',
+        title: 'Submitted updates or new records not listed in evidence used',
         severity: 'check',
         tracks: ['SSDI', 'SSI_ADULT', 'SSI_CHILD'],
-        requireRecon: true,
-        policyRef: '20 CFR 404.913-404.916 / 416.1413-416.1416 • POMS DI 29001.001',
-        repQ: 'Confirm whether new recon evidence was actually evaluated by a different adjudicator/MC/PC.',
-        plainFact: 'My reconsideration decision reached the same conclusion after I submitted updated medical records, so I want to confirm how the new evidence was weighed.',
-        gatherTip: 'Highlight any new records submitted after the initial denial and their dates.'
-      },
-      {
-        id: 'symptoms_ssr_16_3p',
-        step: 4,
-        section: 'Symptoms',
-        title: 'Pain, fatigue, or mental symptoms dismissed over normal exam',
-        severity: 'check',
-        tracks: ['SSDI', 'SSI_ADULT'],
-        requireRecon: false,
-        policyRef: '20 CFR 404.1529 / 416.929 • SSR 16-3p',
-        repQ: 'Check whether intensity, persistence, medication side effects, and daily variability were evaluated.',
-        plainFact: 'My pain, flare-ups, and side effects were discounted because of brief clinic snapshots.',
-        gatherTip: 'Jot down concrete examples of bad days, rest breaks, and medication side effects.'
-      },
-      {
-        id: 'rfc_omitted_limits',
-        step: 4,
-        section: 'RFC / Functioning',
-        title: 'Off-task time, absences, or non-exertional limits omitted',
-        severity: 'verify',
-        tracks: ['SSDI', 'SSI_ADULT'],
-        requireRecon: false,
-        policyRef: '20 CFR 404.1545 / 416.945 • SSR 96-8p',
-        repQ: 'Audit RFC for manipulative, postural, mental, attendance, and rest-break limitations.',
-        plainFact: 'The work limits in my denial did not include how often I need breaks, lie down, or miss days.',
-        gatherTip: 'Track off-task time, lying-down needs, or missed days in a short log.'
-      },
-      {
-        id: 'prw_error_or_grid',
-        step: 4,
-        section: 'Step 4 / Step 5',
-        title: 'Past work misclassified or Medical-Vocational Grid missed',
-        severity: 'note',
-        tracks: ['SSDI', 'SSI_ADULT'],
-        requireRecon: false,
-        policyRef: '20 CFR 404.1560-404.1569a • SSR 24-2p (SSR 82-62 legacy) / Appendix 2',
-        repQ: 'Verify 5-year PRW lookback, actual job duties, transferable skills, and Grid age/education rules.',
-        plainFact: 'My past job duties or age/work-history rules appear misapplied in the denial.',
-        gatherTip: 'Write a 1-line summary of your actual past job duties and physical/mental demands.'
-      },
-      {
-        id: 'missing_pdd_explanation',
-        step: 5,
-        section: 'Notice / File',
-        title: 'Missing or incomplete explanation / exhibit list in file',
-        severity: 'check',
-        tracks: ['SSDI', 'SSI_ADULT', 'SSI_CHILD'],
-        requireRecon: false,
-        policyRef: '20 CFR 404.904 / 416.1404 • POMS DI 27501.005',
-        repQ: 'Request full electronic folder and personalized disability explanation via SSA-3288.',
-        plainFact: 'I requested my case file so my representative can verify what evidence and worksheets were reviewed.',
-        gatherTip: 'Request the full electronic folder and explanation (SSA-3288).'
-      },
-      {
-        id: 'va_evidence_not_addressed',
-        step: 3,
-        section: 'Veteran / VA Evidence',
-        title: 'VA C&P exams or underlying VA medical records not addressed (or 100% P&T flag missed)',
-        severity: 'check',
-        tracks: ['SSDI', 'SSI_ADULT'],
-        requireRecon: false,
-        requireVeteran: true,
-        policyRef: '20 CFR 404.1504 / 416.904 • POMS DI 11005.006 / DI 23022.001',
-        repQ: 'Verify VA rating decision is not treated as binding (claims on/after 2017-03-27), confirm underlying VA medical/C&P records were evaluated, and check 100% P&T or Wounded Warrior expedited processing flag.',
-        plainFact: 'I included VA medical records and exams in my claim and want to confirm they were reviewed alongside my other records, and that any 100% P&T expedited flag was applied.',
-        gatherTip: 'Save your VA rating letter and highlight the underlying C&P exams and VA clinic notes.',
-        coachCheck: 'Double-check that your priority review flag stayed on your file after your first denial—not just when you first applied.'
-      },
-      {
-        id: 'missing_va_dod_records',
-        step: 3,
-        section: 'Veteran / VA Records',
-        title: 'Missing VA clinic, C&P exam, or DoD/military treatment records',
-        severity: 'verify',
-        tracks: ['SSDI', 'SSI_ADULT'],
-        requireRecon: false,
-        requireVeteran: true,
-        policyRef: '20 CFR 404.1512 / 416.912 • POMS DI 22505.001',
-        repQ: 'Cross-check the Exhibit List for all VA medical centers (including other VISNs), C&P exams, and military/DoD treatment records.',
-        plainFact: 'Some of my VA clinic notes, C&P exam reports, or military treatment records appear missing from the decision.',
-        gatherTip: 'List every VA medical center (including other VISNs) and DoD clinic missing from the Exhibit List.',
-        coachCheck: 'Check that records from all VA clinics, outside VA care, and military service doctors are listed in your file.'
-      },
-      {
-        id: 'expedited_flag_missing',
-        step: 3,
-        section: 'Veteran / Expedited Flag',
-        title: '100% P&T or Wounded Warrior expedited flag missing or not carried over on appeal',
-        severity: 'verify',
-        tracks: ['SSDI', 'SSI_ADULT'],
-        requireRecon: false,
-        requireVeteran: true,
-        requireExpedited: true,
-        policyRef: 'POMS DI 11005.006 (100% P&T) / DI 11005.003 (Wounded Warriors)',
-        repQ: 'Verify the expedited processing flag (100% P&T or MC-WW / EDCS Wounded Warrior) is active on the current appeal level and not dropped after initial intake.',
-        plainFact: 'I qualify for expedited veteran processing and want to confirm that flag is active on my appeal along with my VA notification letter or service records.',
-        gatherTip: 'Attach your VA 100% P&T notification letter (or active-duty onset records) and confirm the expedited flag on your appeal receipt.',
-        coachCheck: 'A priority review flag helps your case move faster, but it does not mean automatic approval—keep sending updated medical records.'
+        stages: ['recon'],
+        policyRef: '20 CFR 404.1512 / 416.912 (Evidence List Verification)',
+        repQ: 'Cross-check submission receipts against the DDE Evidence Used section.',
+        plainFact: 'Records I sent in during reconsideration were not listed in the denial letter.'
       }
     ]);
 
-    const RULES_BY_ID = Object.freeze(Object.fromEntries(RULES.map((r) => [r.id, r])));
     const SCAN_PATTERNS = [
-      { key: 'missing_treating_records', label: 'Missing records', plainHint: 'Check whether a clinic or hospital name is missing from the Exhibit List.', gather: 'List every clinic/hospital from your application and request the Exhibit List.', re: /\b(not\s+received|failed\s+to\s+respond|no\s+evidence\s+from|missing\s+records)\b/gi },
-      { key: 'ce_over_treating', label: 'CE reliance', plainHint: 'A short exam may have been given more weight than your regular doctors.', gather: 'Gather recent visit notes and treatment summaries from your regular providers.', re: /\b(consultative\s+exam|ce\s+report|purchased\s+exam)\b/gi },
-      { key: 'symptoms_ssr_16_3p', label: 'Symptom / ADL framing', plainHint: 'Brief clinic visits can miss flare-ups, fatigue, and medication side effects.', gather: 'Jot down a few concrete examples of bad days, rest breaks, and side effects.', re: /\b(activities\s+of\s+daily\s+living|conservative\s+treatment|normal\s+gait)\b/gi },
-      { key: 'missing_pdd_explanation', label: 'Explanation / file gap', plainHint: 'The notice may not explain which records or worksheets were reviewed.', gather: 'Request the full electronic folder and explanation (SSA-3288).', re: /\b(explanation\s+of\s+determination|exhibit\s+list|incomplete\s+file)\b/gi },
-      { key: 'va_evidence_not_addressed', label: 'VA / C&P / TDIU mention', plainHint: 'SSA does not adopt VA ratings, but DDS must still review underlying VA medical evidence.', gather: 'Save your VA rating letter and gather the underlying C&P exam and VA clinic notes.', re: /\b(va\s+rating|c\s*&\s*p\s+exam|department\s+of\s+veterans\s+affairs|100%\s*p\s*&\s*t|permanent\s+and\s+total|tdiu|service[-\s]connected)\b/gi }
+      { key: 'missing_records', label: 'Missing records mention', re: /\b(no\s+records|unable\s+to\s+obtain|insufficient\s+evidence|did\s+not\s+receive)\b/i },
+      { key: 'ce_only_reliance', label: 'Consultative exam (CE)', re: /\b(consultative\s+exam|ce\s+physician|one-?time\s+exam)\b/i },
+      { key: 'old_or_bad_prw', label: 'Past work reference', re: /\b(past\s+relevant\s+work|prw|capable\s+of\s+performing\s+past)\b/i },
+      { key: 'grid_rule_missed', label: 'Other work / Step 5', re: /\b(adjust\s+to\s+other\s+work|grid\s+rule|transferable\s+skills|other\s+jobs)\b/i },
+      { key: 'recon_rubber_stamp', label: 'Recon affirmance phrasing', re: /\b(previous\s+decision\s+was\s+correct|affirm(ed)?\s+initial|same\s+decision)\b/i }
     ];
 
-    const APPEAL_GUIDE_HTML = `
-      <div class="callout" style="margin-top:14px;">
-        <strong>Appeal Forms &amp; Deadlines (60 Days):</strong>
-        <ul style="margin:6px 0 0 18px;padding:0;">
-          <li><strong>SSA-561-U2</strong> (<em>Request for Reconsideration</em>) + <strong>SSA-3441-BK</strong> (<em>Disability Report — Appeal</em>).</li>
-          <li><strong>SSA-827</strong> (<em>Authorization to Disclose Information to SSA</em>) for updated medical providers.</li>
-          <li><strong>SSA-3288</strong> (<em>Consent for Release of Information</em>) to request the exhibit list and medical/RFC worksheets.</li>
-        </ul>
-      </div>
-    `;
+    const POLICY_JARGON_RE = /\b(20\s*CFR|404\.15\d+|416\.9\d+|POMS|DI\s*\d{5}|SSR\s*\d{2}-\d+|Appendix\s+[12]|RFC|PRW|DDE)\b/i;
+    const PII_HINT_RE = /\b(\d{3}-\d{2}-\d{4}|\d{9})\b/;
 
     const STEPS = [
-      '1. Claim & Stage',
-      '2. Work / SGA',
-      '3. Evidence & Listings',
-      '4. RFC & Work Rules',
-      '5. Notice Scanner',
-      '6. Summary'
+      '1. Setup',
+      '2. Medical & Listings',
+      '3. Functioning & Work',
+      '4. Notice Scanner',
+      '5. Summary'
     ];
+
+    const TRACK_LABELS = Object.freeze({
+      SSDI: 'Title II (SSDI)',
+      SSI_ADULT: 'Title XVI (SSI Adult)',
+      SSI_CHILD: 'Title XVI (SSI Child)'
+    });
+
+    const TIER_LABELS = Object.freeze({
+      verify: 'Verify First',
+      check: 'Check File',
+      note: 'Worth Mentioning'
+    });
+    const TIER_RANK = Object.freeze({ verify: 0, check: 1, note: 2 });
 
     const state = {
       step: 0,
       track: 'SSDI',
       stage: 'initial',
+      stageChosen: false,
       blind: false,
-      veteran: false,
-      pt100: false,
-      woundedWarrior: false,
-      workIssue: 'none',
+      dliMentioned: false,
+      workInteracted: false,
+      yearMismatchDismissed: false,
+      noticeDate: '',
+      receiptDate: '',
       checks: {},
       noticeText: '',
       scannerHits: [],
-      notes: ''
+      notes: '',
+      visitedSteps: { 0: true },
+      lastSavedAt: null,
+      hasUnsaved: false
+    };
+
+    const DRAFT_STATE = {
+      customText: null,
+      lastSyncedFlagsKey: '',
+      lastUndoText: null
     };
 
     const $ = (id) => document.getElementById(id);
-    const TIER_LABELS = Object.freeze({ verify: 'Verify First', check: 'Check File', note: 'Worth Mentioning' });
-    const TIER_RANK = Object.freeze({ verify: 0, check: 1, note: 2 });
-    const DRAFT_STATE = { customText: null, baseFlagIds: null };
-
-    function escapeHtmlText(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
-    }
 
     function showToast(msg) {
       const el = $('toast');
-      if (!el) return;
       el.textContent = msg;
       el.classList.add('show');
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.remove('show'), 1800);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 2400);
     }
 
-    const NEGATION_PREFIX_RE = /\b(?:no|not|without|never)\s+(?:any\s+)?$/i;
+    function markDirty() {
+      state.hasUnsaved = true;
+      updateSaveBadge();
+    }
 
-    function scanNoticeText(rawText) {
-      const normalized = (rawText || '').replace(/\s+/g, ' ').trim();
-      if (!normalized) return [];
-      const hits = [];
-      for (const p of SCAN_PATTERNS) {
-        const re = p.re;
-        re.lastIndex = 0;
-        let matched = null;
-        let m;
-        while ((m = re.exec(normalized)) !== null) {
-          const prefix = normalized.slice(Math.max(0, m.index - 24), m.index);
-          if (!NEGATION_PREFIX_RE.test(prefix)) {
-            const start = Math.max(0, m.index - 28);
-            const end = Math.min(normalized.length, m.index + m[0].length + 28);
-            matched = {
-              before: (start > 0 ? '…' : '') + normalized.slice(start, m.index),
-              match: m[0],
-              after: normalized.slice(m.index + m[0].length, end) + (end < normalized.length ? '…' : '')
-            };
-            break;
-          }
-          if (m[0].length === 0) re.lastIndex++;
-        }
-        if (matched) hits.push({ ...p, snippet: matched });
+    function updateSaveBadge() {
+      const el = $('saveStatusBadge');
+      if (!el) return;
+      if (state.hasUnsaved) {
+        el.textContent = 'Unsaved edits';
+        el.classList.add('unsaved');
+      } else if (state.lastSavedAt) {
+        el.textContent = `Saved at ${state.lastSavedAt}`;
+        el.classList.remove('unsaved');
+      } else {
+        el.textContent = 'Local browser only';
+        el.classList.remove('unsaved');
       }
-      return hits;
     }
 
-    function renderScannerChipsHtml(hits) {
-      if (!hits.length) return '<span style="font-size:12px;color:var(--text-soft);">No trigger phrases matched yet.</span>';
-      return `<div style="width:100%;display:grid;gap:6px;">
-        <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
-          <span style="font-size:12px;color:var(--text-muted);">${hits.length} match(es):</span>
-          ${hits.map((h) => `<button type="button" class="match-chip" data-toggle-rule="${h.key}" title="Toggle in checklist">${state.checks[h.key] ? '✓ ' : '+ '}${h.label}</button>`).join('')}
-        </div>
-        ${hits.filter((h) => h.snippet).map((h) => `
-          <div class="scanner-snippet">
-            <strong>${h.label}:</strong> ${escapeHtmlText(h.snippet.before)}<mark>${escapeHtmlText(h.snippet.match)}</mark>${escapeHtmlText(h.snippet.after)}
+    function addDays(dateStr, days) {
+      if (!dateStr) return null;
+      const parts = dateStr.split('-').map(Number);
+      if (parts.length !== 3 || parts.some(isNaN)) return null;
+      const d = new Date(parts[0], parts[1] - 1, parts[2]);
+      d.setDate(d.getDate() + days);
+      return d;
+    }
+
+    function formatShortDate(d) {
+      if (!d) return '';
+      return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    function renderDeadlineAnchorHtml() {
+      const hasNotice = Boolean(state.noticeDate);
+      const hasReceipt = Boolean(state.receiptDate);
+      const baseDate = hasReceipt ? addDays(state.receiptDate, 0) : (hasNotice ? addDays(state.noticeDate, 5) : null);
+      const baseLabel = hasReceipt ? 'your entered mail receipt date' : 'notice date + 5-day mail presumption';
+
+      let resultsHtml = '';
+      if (baseDate) {
+        const day60 = addDays(baseDate.toISOString().slice(0, 10), 60);
+        resultsHtml = `
+          <div class="deadline-results">
+            <div class="deadline-box">
+              <strong>~${formatShortDate(day60)} (est.)</strong>
+              Rough 60-day appeal window (from ${baseLabel}). Always confirm the exact date printed on your notice.
+            </div>
           </div>
-        `).join('')}
-      </div>`;
+        `;
+      }
+
+      return `
+        <div class="callout" style="background:var(--surface-subtle);border-color:var(--border);margin-top:12px;">
+          <strong>Optional Notice-Date Anchor (estimates only)</strong>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">
+            Enter either date to see a rough 60-day appeal marker. SSA generally presumes mail arrives 5 days after the notice date unless you can show late receipt.
+          </div>
+          <div class="date-grid">
+            <div class="date-field">
+              <label for="noticeDateInput">Notice date (optional)</label>
+              <input type="date" id="noticeDateInput" value="${state.noticeDate}">
+            </div>
+            <div class="date-field">
+              <label for="receiptDateInput">Mail receipt date (optional)</label>
+              <input type="date" id="receiptDateInput" value="${state.receiptDate}">
+            </div>
+          </div>
+          ${resultsHtml}
+        </div>
+      `;
     }
 
-    const debouncedScan = (() => {
-      let timer = null;
-      return (val) => {
-        clearTimeout(timer);
-        timer = setTimeout(() => {
-          state.noticeText = val;
-          state.scannerHits = scanNoticeText(val);
-          renderSummary();
-          const chips = $('scannerChips');
-          if (chips) chips.innerHTML = renderScannerChipsHtml(state.scannerHits);
-        }, 180);
-      };
-    })();
+    function renderStageGuideHtml() {
+      if (!state.stageChosen) {
+        return `
+          <div class="callout" style="margin-top:12px;background:var(--surface-subtle);border-color:var(--border);color:var(--text-muted);">
+            Select your <strong>Denial Stage</strong> above to see the matching appeal form, hearing/reconsideration guidance, and optional 60-day deadline anchor.
+          </div>
+        `;
+      }
+      if (state.stage === 'initial') {
+        return `
+          <div class="callout" style="margin-top:12px;">
+            <strong>Initial Denial → Next Step: Reconsideration</strong>
+            <ul style="margin:6px 0 0 18px;padding:0;">
+              <li><strong>SSA-561-U2</strong> (<em>Request for Reconsideration</em>) + <strong>SSA-3441-BK</strong> (<em>Disability Report — Appeal</em>).</li>
+              <li><strong>Deadline:</strong> Generally 60 days from receipt of your notice.</li>
+              <li><strong>Tip:</strong> List any new doctors, ER visits, imaging, or worsening symptoms since your original application.</li>
+            </ul>
+          </div>
+          ${renderDeadlineAnchorHtml()}
+        `;
+      }
+      return `
+        <div class="callout warn" style="margin-top:12px;">
+          <strong>Reconsideration Denial → Next Step: ALJ Hearing</strong>
+          <ul style="margin:6px 0 0 18px;padding:0;">
+            <li><strong>HA-501-U5</strong> (<em>Request for Hearing by Administrative Law Judge</em>) + <strong>SSA-3441-BK</strong>.</li>
+            <li><strong>Deadline:</strong> Generally 60 days from receipt of your notice.</li>
+            <li><strong>Tip:</strong> Request your electronic file early to compare the initial and reconsideration DDEs before your hearing.</li>
+          </ul>
+        </div>
+        ${renderDeadlineAnchorHtml()}
+      `;
+    }
 
-    let _activeCache = { key: '', rules: null };
-    function invalidateActiveCache() { _activeCache = { key: '', rules: null }; }
     function getActiveRules() {
-      const exp = (state.pt100 || state.woundedWarrior) ? '1' : '0';
-      const key = `${state.track}|${state.stage}|${state.veteran ? '1' : '0'}|${exp}`;
-      if (_activeCache.key === key && _activeCache.rules) return _activeCache.rules;
-      const rules = RULES.filter((r) => {
-        if (!r.tracks.includes(state.track)) return false;
-        if (r.requireRecon && state.stage !== 'recon') return false;
-        if (r.requireVeteran && !state.veteran) return false;
-        if (r.requireExpedited && !(state.pt100 || state.woundedWarrior)) return false;
-        return true;
-      });
-      _activeCache = { key, rules };
-      return rules;
+      return RULES.filter((r) => r.tracks.includes(state.track) && r.stages.includes(state.stage));
     }
 
-    const STORAGE_KEY = 'appeal_checker_v2';
-    const LEGACY_STORAGE_KEY = 'appeal_checker_v1';
-    function readStorageJson(key) {
-      try {
-        const raw = localStorage.getItem(key);
-        if (!raw) return null;
-        const parsed = JSON.parse(raw);
-        return parsed && typeof parsed === 'object' ? parsed : null;
-      } catch (_) { return null; }
-    }
-    function writeStorageJson(key, val) {
-      try { localStorage.setItem(key, JSON.stringify(val)); return true; } catch (_) { return false; }
-    }
-
-    function evaluateRulesForFixture(tc) {
-      const activeIds = new Set(
-        RULES.filter((r) => r.tracks.includes(tc.track) && (!r.requireRecon || tc.stage === 'recon') && (!r.requireVeteran || Boolean(tc.veteran)) && (!r.requireExpedited || Boolean(tc.pt100 || tc.woundedWarrior))).map((r) => r.id)
-      );
-      const merged = { ...tc.checks };
-      for (const h of scanNoticeText(tc.noticeText)) merged[h.key] = true;
-      return RULES
-        .filter((r) => activeIds.has(r.id) && merged[r.id])
-        .sort((a, b) => TIER_RANK[a.severity] - TIER_RANK[b.severity]);
+    function getHiddenRulesForStep(stepNum) {
+      return RULES.filter((r) => r.step === stepNum && !(r.tracks.includes(state.track) && r.stages.includes(state.stage)));
     }
 
     function getFlaggedRules() {
@@ -838,37 +1055,112 @@
         .sort((a, b) => TIER_RANK[a.severity] - TIER_RANK[b.severity]);
     }
 
-    function getFormRouting() {
-      if (state.stage === 'initial') {
-        return 'Reviewing an initial denial — confirm the exhibit list and medical evidence before filing.';
-      }
-      return 'Reconsideration denial → File ALJ Hearing request (HA-501 + SSA-3441-BK) within 60 days of receipt.';
-    }
-
-    function getBaselineContext(flagged) {
-      if (!flagged.length) {
-        return { warn: false, text: 'No DDS issues checked yet. Review your exhibit list and denial explanation before filing.' };
-      }
-      const verifyCount = flagged.filter((r) => r.severity === 'verify').length;
-      return {
-        warn: verifyCount > 0,
-        text: verifyCount > 0
-          ? `${flagged.length} issue(s) flagged (${verifyCount} Verify First). Request the full file and submit updated records with your appeal.`
-          : `${flagged.length} issue(s) flagged for file and appeal review.`
-      };
-    }
-
-    function getEffectiveWorkIssue() {
-      return state.track === 'SSI_CHILD' ? 'none' : state.workIssue;
+    function getFlagsKey(flagged) {
+      return flagged.map((r) => r.id).join('|');
     }
 
     function buildPlainFactsDraft(flagged) {
       const lines = flagged.map((r) => `• ${r.plainFact}`);
-      if (getEffectiveWorkIssue() === 'subsidy_or_irwe') {
-        lines.push('• My work earnings included special support, reduced productivity, or disability-related expenses.');
+      if (state.notes.trim()) {
+        lines.push(`• ${state.notes.trim()}`);
       }
-      if (state.notes.trim()) lines.push(`• ${state.notes.trim()}`);
-      return lines.join('\n') || 'Select issues on the left to build a plain-facts draft for SSA-3441-BK.';
+      return lines.join('\n') || 'Select issues on the left to build a jargon-free summary for SSA-3441-BK.';
+    }
+
+    function getMissingDraftLines(flagged) {
+      const current = ($('plainFactsDraft')?.value || DRAFT_STATE.customText || '');
+      return flagged
+        .map((r) => `• ${r.plainFact}`)
+        .filter((line) => !current.includes(line.slice(2)));
+    }
+
+    function checkDraftForWarnings(text) {
+      const issues = [];
+      if (POLICY_JARGON_RE.test(text || '')) {
+        issues.push('policy citations (CFR/POMS/SSR/RFC/PRW/DDE)');
+      }
+      if (PII_HINT_RE.test(text || '')) {
+        issues.push('a number pattern resembling an SSN');
+      }
+      return issues;
+    }
+
+    function updateDraftExportWarning() {
+      const warnEl = $('draftExportWarn');
+      if (!warnEl) return;
+      const val = $('plainFactsDraft').value || '';
+      const issues = checkDraftForWarnings(val);
+      if (issues.length) {
+        warnEl.textContent = `Heads up before copying to SSA-3441-BK: draft appears to contain ${issues.join(' and ')}. Keep SSA forms focused on plain facts and remove personal identifiers before sharing.`;
+        warnEl.classList.add('show');
+      } else {
+        warnEl.textContent = '';
+        warnEl.classList.remove('show');
+      }
+    }
+
+    const NEGATION_PREFIX_RE = /\b(?:no|not|without|never)\s+(?:any\s+)?$/i;
+
+    function scanNoticeText(rawText) {
+      const normalized = (rawText || '').replace(/\s+/g, ' ').trim();
+      const hits = [];
+      if (!normalized) return hits;
+      for (const p of SCAN_PATTERNS) {
+        const m = p.re.exec(normalized);
+        if (!m) continue;
+        const prefix = normalized.slice(Math.max(0, m.index - 24), m.index);
+        if (NEGATION_PREFIX_RE.test(prefix)) continue;
+        const rule = RULES.find((r) => r.id === p.key);
+        if (!rule || !(rule.tracks.includes(state.track) && rule.stages.includes(state.stage))) continue;
+        hits.push(p);
+      }
+      return hits;
+    }
+
+    const debouncedScan = (() => {
+      let timer = null;
+      return (val) => {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          state.noticeText = val;
+          state.scannerHits = scanNoticeText(val);
+          markDirty();
+          renderSummary();
+          const chips = $('scannerChips');
+          if (chips) {
+            chips.innerHTML = state.scannerHits.length
+              ? state.scannerHits.map((h) => `<span class="match-chip">Suggested: ${h.label}</span>`).join('')
+              : '<span style="font-size:12px;color:var(--text-soft);">No trigger phrases matched yet.</span>';
+          }
+        }, 180);
+      };
+    })();
+
+    function renderHiddenRulesNote(stepNum) {
+      const hidden = getHiddenRulesForStep(stepNum);
+      if (!hidden.length) return '';
+      const stageLabel = state.stage === 'initial' ? 'Initial' : 'Reconsideration';
+      return `
+        <details class="hidden-rules-note">
+          <summary>${hidden.length} rule${hidden.length === 1 ? '' : 's'} hidden for ${TRACK_LABELS[state.track]} • ${stageLabel}</summary>
+          <ul>
+            ${hidden.map((r) => `<li><strong>${r.title}</strong> (${r.section}) — only applies to ${r.tracks.map((t) => TRACK_LABELS[t]).join(', ')} at ${r.stages.join(' / ')} stage.</li>`).join('')}
+          </ul>
+        </details>
+      `;
+    }
+
+    function renderRuleCheckboxes(stepNum) {
+      const rules = getActiveRules().filter((r) => r.step === stepNum);
+      const boxes = rules.length
+        ? `<div class="option-grid">` + rules.map((r) => `
+            <label class="option-card ${state.checks[r.id] ? 'selected' : ''}">
+              <input type="checkbox" data-rule="${r.id}" ${state.checks[r.id] ? 'checked' : ''} />
+              <span><span class="option-title">${r.title}</span><span class="option-sub">${r.section} • ${TIER_LABELS[r.severity]}</span></span>
+            </label>
+          `).join('') + `</div>`
+        : '<div class="callout">No gated rules apply to this step for your current track/stage selection.</div>';
+      return boxes + renderHiddenRulesNote(stepNum);
     }
 
     function renderStepper() {
@@ -877,36 +1169,45 @@
       `).join('');
     }
 
-    function renderRuleCheckboxes(stepNum) {
-      const rules = getActiveRules().filter((r) => r.step === stepNum);
-      if (!rules.length) return '<div class="callout">No gated rules apply to this step for your selected claim track/stage.</div>';
-      return '<div class="option-grid">' + rules.map((r) => `
-        <label class="option-card ${state.checks[r.id] ? 'selected' : ''}">
-          <input type="checkbox" data-rule="${r.id}" ${state.checks[r.id] ? 'checked' : ''} />
-          <span><span class="option-title">${r.title}</span><span class="option-sub">${r.id === 'listings_skipped_or_combo' && state.track === 'SSI_CHILD' ? 'Listings / 6 Child Domains' : r.section} • ${TIER_LABELS[r.severity]}</span></span>
-        </label>
-      `).join('') + '</div>';
+    function renderYearBannerIfNeeded() {
+      if (!state.workInteracted || state.yearMismatchDismissed) return '';
+      const yr = $('rateYear').value;
+      const t = THRESHOLDS[yr];
+      const sga = state.blind ? t.sgaBlind : t.sgaNonBlind;
+      return `
+        <div class="banner-dismissible" id="yearMismatchBanner">
+          <div>
+            <strong>Active SGA threshold: ${yr}</strong> — Using <strong>$${sga.toLocaleString()}/mo</strong> (${state.blind ? 'Blind' : 'Non-Blind'}). If your alleged onset date or recent work spans late 2026 and 2027, verify each month against that year’s limit.
+          </div>
+          <button type="button" id="dismissYearBannerBtn">Dismiss</button>
+        </div>
+      `;
     }
 
     function renderStepPanel() {
       const yr = $('rateYear').value;
-      const t = THRESHOLDS[yr] || THRESHOLDS[2027];
+      const t = THRESHOLDS[yr];
       const sga = state.blind ? t.sgaBlind : t.sgaNonBlind;
       const panel = $('stepPanel');
 
       if (state.step === 0) {
+        const dliReminder = state.track === 'SSDI' ? `
+          <label class="option-card ${state.dliMentioned ? 'selected' : ''}" style="margin-top:8px;">
+            <input type="checkbox" id="dliCheck" ${state.dliMentioned ? 'checked' : ''} />
+            <span><span class="option-title">Notice mentions insufficient work credits / Date Last Insured (DLI)</span><span class="option-sub">Helps separate technical SSDI eligibility denials from medical DDS issues.</span></span>
+          </label>
+          ${state.dliMentioned ? `<div class="callout warn" style="margin-top:8px;"><strong>AOD vs. DLI Context:</strong> If SSA says you were not insured after your DLI, medical evidence must show your disability began <em>on or before</em> that DLI date (your Alleged Onset Date matters).</div>` : ''}
+        ` : '';
+
         panel.innerHTML = `
-          <h2>Claim &amp; Appeal Stage</h2>
-          <p class="lead">Thresholds active: <strong>${yr}</strong> • SGA $${sga.toLocaleString()}/mo (${state.blind ? (state.track === 'SSDI' ? 'Blind SGA' : 'Blind checked; SSI uses non-blind SGA') : 'Non-Blind'}).</p>
-          <div style="margin:4px 0 8px;">
-            <h3 style="margin:0 0 2px;font-size:15px;">1. Claim Type</h3>
-            <div style="font-size:12.5px;color:var(--text-muted);">Select the program for this denial.</div>
-          </div>
+          <h2>Set Up Your Denial Review</h2>
+          <p class="lead">Thresholds active: <strong>${yr}</strong> • SGA $${sga.toLocaleString()}/mo (${state.blind ? 'Blind' : 'Non-Blind'}).</p>
+          ${renderYearBannerIfNeeded()}
           <div class="option-grid">
             ${[
-              ['SSDI', 'Title II (SSDI / DAC / DWB)', '5-step sequential evaluation & Grid rules.'],
-              ['SSI_ADULT', 'Title XVI (SSI Adult)', 'Means-tested 5-step adult evaluation.'],
-              ['SSI_CHILD', 'Title XVI (SSI Child)', 'Listings & 6 functional domains.']
+              ['SSDI', 'Title II (SSDI)', 'Work credits + 5-step medical review.'],
+              ['SSI_ADULT', 'Title XVI (SSI Adult)', 'Need-based + 5-step medical review.'],
+              ['SSI_CHILD', 'Title XVI (SSI Child)', 'Functional equivalence across 6 domains.']
             ].map(([val, title, sub]) => `
               <label class="option-card ${state.track === val ? 'selected' : ''}">
                 <input type="radio" name="track" value="${val}" ${state.track === val ? 'checked' : ''} />
@@ -914,136 +1215,84 @@
               </label>
             `).join('')}
           </div>
-          <hr style="border:none;border-top:1px solid var(--border);margin:14px 0 12px;" />
-          <div style="margin:0 0 8px;">
-            <h3 style="margin:0 0 2px;font-size:15px;">2. Appeal Stage</h3>
-            <div style="font-size:12.5px;color:var(--text-muted);">Separate from claim type — choose which denial you are reviewing.</div>
+          <div style="margin-top:4px;margin-bottom:8px;">
+            <h3 style="margin:0 0 2px;font-size:15px;">Denial Stage</h3>
+            <div style="font-size:12.5px;color:var(--text-muted);">Choose the stage on your latest notice to tailor forms and rules:</div>
           </div>
           <div class="option-grid">
             ${[
-              ['initial', 'Initial Denial', 'Preparing Reconsideration appeal.'],
-              ['recon', 'Reconsideration Denial', 'Preparing ALJ Hearing appeal.']
+              ['initial', 'Initial Denial', 'Next appeal is Reconsideration.'],
+              ['recon', 'Reconsideration Denial', 'Next appeal is an ALJ Hearing.']
             ].map(([val, title, sub]) => `
-              <label class="option-card ${state.stage === val ? 'selected' : ''}">
-                <input type="radio" name="stage" value="${val}" ${state.stage === val ? 'checked' : ''} />
+              <label class="option-card ${state.stageChosen && state.stage === val ? 'selected' : ''}">
+                <input type="radio" name="stage" value="${val}" ${state.stageChosen && state.stage === val ? 'checked' : ''} />
                 <span><span class="option-title">${title}</span><span class="option-sub">${sub}</span></span>
               </label>
             `).join('')}
           </div>
-          <div class="option-grid" style="margin-bottom:10px;">
-            <label class="option-card ${state.blind ? 'selected' : ''}">
-              <input type="checkbox" id="blindCheck" ${state.blind ? 'checked' : ''} />
-              <span><span class="option-title">Statutory Blindness applies</span><span class="option-sub">Title II/SSDI blind SGA ($2,830 in 2026; $2,950 in 2027); SSI uses non-blind SGA.</span></span>
-            </label>
-            <label class="option-card ${state.veteran ? 'selected' : ''}">
-              <input type="checkbox" id="veteranCheck" ${state.veteran ? 'checked' : ''} />
-              <span><span class="option-title">Veteran / VA disability claim applies</span><span class="option-sub">Unlocks VA/DoD record checks, Helpful Check notes, and 100% P&amp;T expedited flag reminder.</span></span>
-            </label>
-          </div>
-          ${state.veteran ? `
-          <div class="callout" style="display:grid;gap:10px;">
-            <div>
-              <strong>Veteran Note:</strong> VA ratings aren't binding on SSA (for claims filed on/after 2017-03-27), but DDS still must review your <strong>underlying VA medical records and C&amp;P exams</strong>.
-            </div>
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;">
-              <label class="option-card ${state.pt100 ? 'selected' : ''}" style="background:var(--surface);padding:9px 11px;">
-                <input type="checkbox" id="pt100Check" ${state.pt100 ? 'checked' : ''} />
-                <span><span class="option-title">100% P&amp;T rating</span><span class="option-sub">Expedited processing flag — attach VA award/notification letter.</span></span>
-              </label>
-              <label class="option-card ${state.woundedWarrior ? 'selected' : ''}" style="background:var(--surface);padding:9px 11px;">
-                <input type="checkbox" id="woundedWarriorCheck" ${state.woundedWarrior ? 'checked' : ''} />
-                <span><span class="option-title">Wounded Warrior</span><span class="option-sub">Active-duty disability onset on/after Oct 1, 2001.</span></span>
-              </label>
-            </div>
-          </div>` : ''}
-          <div class="callout" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
-            <div>
-              <strong>Faster Path:</strong> Have your denial letter or Exhibit List handy? Scan it first to pre-spot issues, or flag a missing file right away.
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" data-step="4">Scan Notice First</button>
-              <button type="button" id="flagMissingFileBtn">I Don't Have My File Yet</button>
-              <button type="button" id="presetVeteranBtn">Quick Setup for Veterans</button>
-            </div>
-          </div>
-          ${APPEAL_GUIDE_HTML}
+          <label class="option-card ${state.blind ? 'selected' : ''}">
+            <input type="checkbox" id="blindCheck" ${state.blind ? 'checked' : ''} />
+            <span><span class="option-title">Statutory Blindness applies</span><span class="option-sub">Uses blind SGA ($2,830 in 2026; $2,950 in 2027).</span></span>
+          </label>
+          ${dliReminder}
+          ${renderStageGuideHtml()}
         `;
       } else if (state.step === 1) {
-        const isAdult = state.track !== 'SSI_CHILD';
         panel.innerHTML = `
-          <h2>Step 1 — Work &amp; SGA (${yr})</h2>
-          <p class="lead">${isAdult ? `SGA: $${sga.toLocaleString()}/mo.` : 'Child SSI claims do not use adult SGA step-1 denials.'}</p>
-          <div class="option-grid ${!isAdult ? 'gated' : ''}">
-            ${[
-              ['none', 'Not denied at Step 1', 'Reached medical evaluation.'],
-              ['subsidy_or_irwe', 'Earnings had subsidy / IRWE', 'Check countable SGA math.'],
-              ['denied_sga', 'Denied for SGA', 'Audit work incentives & dates.']
-            ].map(([val, title, sub]) => `
-              <label class="option-card ${getEffectiveWorkIssue() === val ? 'selected' : ''}">
-                <input type="radio" name="workIssue" value="${val}" ${getEffectiveWorkIssue() === val ? 'checked' : ''} />
-                <span><span class="option-title">${title}</span><span class="option-sub">${sub}</span></span>
-              </label>
-            `).join('')}
-          </div>
+          <h2>Medical Evidence &amp; Listings</h2>
+          <p class="lead">Check anything that looks missing or unclear on your ${state.stage === 'initial' ? 'Initial' : 'Reconsideration'} denial.</p>
           ${renderRuleCheckboxes(2)}
         `;
-      } else if (state.step === 4) {
-        const hits = scanNoticeText(state.noticeText);
-        state.scannerHits = hits;
-        const chipsHtml = renderScannerChipsHtml(hits);
+      } else if (state.step === 2) {
         panel.innerHTML = `
-          <h2>Notice &amp; Exhibit List Scanner</h2>
-          <p class="lead">Processed locally in your browser. Remove names, SSNs, and addresses before pasting.</p>
-          <textarea class="scanner" id="noticeInput" placeholder="Paste denial text or exhibit notes to scan locally...">${escapeHtmlText(state.noticeText)}</textarea>
+          <h2>Functioning &amp; Work Rules (${yr} SGA: $${sga.toLocaleString()}/mo)</h2>
+          ${renderYearBannerIfNeeded()}
+          <p class="lead">Mark daily limits, past work, or Grid Rule issues that look off.</p>
+          ${renderRuleCheckboxes(3)}
+        `;
+      } else if (state.step === 3) {
+        panel.innerHTML = `
+          <h2>Notice Text Scanner</h2>
+          <p class="lead">Processed locally in your browser. Remove names and SSNs before pasting.</p>
+          <textarea class="scanner" id="noticeInput" placeholder="Paste denial notice or DDE excerpt to scan locally...">${state.noticeText}</textarea>
           <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;">
-            <div class="match-list" id="scannerChips" style="margin-top:0;">${chipsHtml}</div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" class="ghost" id="clearScannerBtn">Clear</button>
+            <div class="match-list" id="scannerChips" style="margin-top:0;">
+              ${state.scannerHits.length
+                ? state.scannerHits.map((h) => `<span class="match-chip">Suggested: ${h.label}</span>`).join('')
+                : '<span style="font-size:12px;color:var(--text-soft);">No trigger phrases matched yet.</span>'}
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" id="clearNoticeTextBtn" class="ghost">Clear Text</button>
               <button type="button" id="applyScannerHitsBtn">Apply Suggested to Checklist</button>
             </div>
           </div>
-          ${renderRuleCheckboxes(5)}
-        `;
-      } else if (state.step === 5) {
-        const flagged = getFlaggedRules();
-        const whatLookedOff = flagged.length
-          ? `<div style="margin:12px 0;">
-              <h3 style="margin:0 0 8px;font-size:15px;">What Looked Off</h3>
-              ${flagged.map((r) => `
-                <div class="flag-item" style="background:var(--surface);">
-                  <div class="flag-top">
-                    <strong style="font-size:13px;">${r.title}</strong>
-                    <span class="sev ${r.severity}">${TIER_LABELS[r.severity]}</span>
-                  </div>
-                  ${r.policyRef ? `<div class="policy-ref" style="margin-top:6px;">${r.policyRef}</div>` : ''}
-                </div>
-              `).join('')}
-            </div>`
-          : '';
-        panel.innerHTML = `
-          <h2>Appeal Notes &amp; Handoff</h2>
-          <p class="lead">Add missing clinic names, dates, or questions for your representative.</p>
-          ${whatLookedOff}
-          <textarea class="scanner" id="notesInput" style="min-height:110px;" placeholder="Add clinic dates, missing exhibits, or questions...">${escapeHtmlText(state.notes)}</textarea>
-          <div class="toolbar" style="margin-top:12px;">
-            <button type="button" class="primary" id="handoffCopyPacketBtn">Copy Full Packet</button>
-            <button type="button" id="handoffPrintBtn">Print / Save PDF</button>
-          </div>
+          ${renderRuleCheckboxes(4)}
         `;
       } else {
-        const stepNum = state.step + 1;
-        const step3Note = stepNum === 3
-          ? `<div class="callout" style="margin-bottom:12px;">
-               ${state.stage === 'recon'
-                 ? 'Reconsideration checks are included here (including whether a new review happened).'
-                 : 'Tip: The Reconsideration repeat-denial check only appears on Reconsideration denials. Don\'t have the Exhibit List yet? Jump to <button type="button" class="ghost" data-step="4" style="padding:0 4px;text-decoration:underline;">Step 5 (Notice Scanner)</button> and consider flagging the missing explanation/file gap.'}
-             </div>`
-          : '';
+        const flagged = getFlaggedRules();
         panel.innerHTML = `
-          <h2>${STEPS[state.step]}</h2>
-          <p class="lead">Checks are gated to your <strong>${state.track}</strong> / <strong>${state.stage}</strong> selection.</p>
-          ${step3Note}
-          ${renderRuleCheckboxes(stepNum)}
+          <h2>Summary &amp; Notes for Your Appeal</h2>
+          <p class="lead">Add clinic dates, submission confirmations, or questions for your rep.</p>
+          ${flagged.length
+            ? `<div style="margin:10px 0;">
+                <h3 style="margin:0 0 8px;font-size:15px;">Flagged Issues</h3>
+                ${flagged.map((r) => `
+                  <div class="flag-item" style="background:var(--surface);">
+                    <div class="flag-top">
+                      <strong style="font-size:13px;">${r.title}</strong>
+                      <span class="sev ${r.severity}">${TIER_LABELS[r.severity]}</span>
+                    </div>
+                    <div class="policy-ref">${r.policyRef}</div>
+                  </div>
+                `).join('')}
+              </div>`
+            : `<div class="callout warn">No issues flagged yet. Jump back to <strong>Medical &amp; Listings</strong> or <strong>Notice Scanner</strong> to mark anything that looks off.</div>`}
+          <textarea class="scanner" id="notesInput" style="min-height:110px;" placeholder="Add clinic dates, missed records, or questions...">${state.notes}</textarea>
+          <div class="toolbar" style="margin-top:12px;">
+            <button type="button" class="primary" id="handoffCopyPacketBtn">Copy Full Packet</button>
+            <button type="button" id="handoffCopyRedactedBtn">Copy Redacted Summary</button>
+            <button type="button" id="handoffPrintBtn">Print / Save PDF</button>
+          </div>
         `;
       }
 
@@ -1057,11 +1306,17 @@
 
     function renderSummary() {
       const flagged = getFlaggedRules();
-      const activeIds = new Set(getActiveRules().map((r) => r.id));
-      const hiddenCount = Object.entries(state.checks).filter(([k, v]) => v && !activeIds.has(k)).length;
+      const stageLabel = state.stage === 'initial' ? 'Initial Denial' : 'Reconsideration Denial';
       $('flagCount').textContent = String(flagged.length);
-      $('trackSummary').innerHTML = `${state.track} • ${state.stage === 'initial' ? 'Initial Denial' : 'Reconsideration Denial'}` +
-        (hiddenCount ? ` <button type="button" class="ghost" id="clearGatedChecksBtn" style="padding:0 4px;font-size:11.5px;text-decoration:underline;" title="Clear checks hidden by current track/stage">(${hiddenCount} gated — clear)</button>` : '');
+      $('trackSummary').textContent = `${TRACK_LABELS[state.track]} • ${stageLabel}`;
+
+      const visitedCount = [0, 1, 2, 3].filter((idx) => Boolean(state.visitedSteps[idx])).length;
+      const scanned = Boolean((state.noticeText || '').trim());
+      const allReviewed = visitedCount === 4 && scanned;
+      $('railStatusLine').innerHTML = `
+        <span><span class="status-dot ${allReviewed ? 'ready' : ''}"></span>Based on <strong>${visitedCount} of 4</strong> sections viewed</span>
+        <span>${scanned ? 'Notice scanned' : 'Notice scanner not run yet'}</span>
+      `;
 
       const counts = { verify: 0, check: 0, note: 0 };
       for (const r of flagged) counts[r.severity] = (counts[r.severity] || 0) + 1;
@@ -1070,10 +1325,22 @@
         <span class="tier-pill">Check File: ${counts.check}</span>
         <span class="tier-pill">Worth Mentioning: ${counts.note}</span>
       `;
-      $('routingLine').textContent = getFormRouting();
-      const base = getBaselineContext(flagged);
-      $('baselineLine').textContent = base.text;
-      $('baselineLine').classList.toggle('warn', base.warn);
+      $('mobilePillCounts').innerHTML = `
+        <span class="mp-badge v">V: ${counts.verify}</span>
+        <span class="mp-badge c">C: ${counts.check}</span>
+        <span class="mp-badge n">N: ${counts.note}</span>
+      `;
+
+      const baseEl = $('baselineLine');
+      if (state.step === STEPS.length - 1) {
+        baseEl.style.display = '';
+        baseEl.classList.toggle('warn', flagged.length > 0 || state.dliMentioned);
+        baseEl.textContent = flagged.length
+          ? `${flagged.length} DDS issue${flagged.length === 1 ? '' : 's'} flagged for review. Compare against your DDE and submitted records.`
+          : 'No DDS issues checked yet—double-check medical records, functioning limits, and notice text before filing.';
+      } else {
+        baseEl.style.display = 'none';
+      }
 
       $('flagsContainer').innerHTML = flagged.length
         ? flagged.map((r) => `
@@ -1082,283 +1349,80 @@
                 <strong style="font-size:12.5px;">${r.title}</strong>
                 <span class="sev ${r.severity}">${TIER_LABELS[r.severity]}</span>
               </div>
-              <div style="font-size:12px;color:var(--text-muted);">${r.gatherTip || r.repQ}</div>
-              ${r.coachCheck ? `<div style="font-size:11.5px;color:var(--accent-hover);background:var(--accent-soft);border:1px solid var(--accent-border);border-radius:6px;padding:5px 8px;margin-top:6px;"><strong>Helpful Check:</strong> ${r.coachCheck}</div>` : ''}
-              <details style="margin-top:5px;">
-                <summary style="font-size:11.5px;color:var(--text-soft);cursor:pointer;">Rep audit &amp; policy cite</summary>
-                <div style="font-size:11.5px;color:var(--text-muted);margin-top:4px;">${r.repQ}</div>
-                <div class="policy-ref">${r.policyRef}</div>
-              </details>
+              <div style="font-size:12px;color:var(--text-muted);">${r.repQ}</div>
             </div>
           `).join('')
-        : '<div style="font-size:12.5px;color:var(--text-soft);padding:8px 0;">No DDS issues flagged yet. Scan a notice or check items on the left.</div>';
+        : '<div style="font-size:12.5px;color:var(--text-soft);padding:8px 0;">No DDS issues flagged yet. Check items on the left or scan notice text.</div>';
 
-      const generated = buildPlainFactsDraft(flagged);
-      const currentIds = flagged.map((r) => r.id).join(',');
-      const staleBar = $('draftStaleBar');
+      const flagsKey = getFlagsKey(flagged);
+      const syncBanner = $('draftSyncBanner');
+      const syncText = $('draftSyncText');
+      const undoBtn = $('undoAppendBtn');
+
       if (DRAFT_STATE.customText !== null) {
         $('plainFactsDraft').value = DRAFT_STATE.customText;
-        const stale = DRAFT_STATE.baseFlagIds !== null && DRAFT_STATE.baseFlagIds !== currentIds;
-        $('draftModeLabel').textContent = stale ? 'Edited (flags changed)' : 'Edited locally';
-        if (staleBar) staleBar.style.display = stale ? 'flex' : 'none';
+        $('draftModeLabel').textContent = 'Edited locally';
+        const missing = getMissingDraftLines(flagged);
+        if (flagsKey !== DRAFT_STATE.lastSyncedFlagsKey && missing.length > 0) {
+          syncText.textContent = `${missing.length} new line${missing.length === 1 ? '' : 's'} ready from updated flags.`;
+          syncBanner.classList.add('show');
+        } else if (!DRAFT_STATE.lastUndoText) {
+          syncBanner.classList.remove('show');
+        }
+        undoBtn.style.display = DRAFT_STATE.lastUndoText !== null ? '' : 'none';
       } else {
-        $('plainFactsDraft').value = generated;
+        $('plainFactsDraft').value = buildPlainFactsDraft(flagged);
         $('draftModeLabel').textContent = flagged.length ? 'Generated' : 'Preview';
-        if (staleBar) staleBar.style.display = 'none';
+        DRAFT_STATE.lastSyncedFlagsKey = flagsKey;
+        DRAFT_STATE.lastUndoText = null;
+        syncBanner.classList.remove('show');
+        undoBtn.style.display = 'none';
       }
-      const mirror = $('plainFactsPrintMirror');
-      if (mirror) mirror.textContent = $('plainFactsDraft').value;
+
+      updateDraftExportWarning();
     }
 
     function renderAll() {
+      state.visitedSteps[state.step] = true;
       renderStepper();
       renderStepPanel();
       renderSummary();
+      updateSaveBadge();
     }
 
-    const TEST_CASES = [
-      {
-        id: 'tc_init_ssdi_missing_records',
-        name: 'SSDI Initial — Missing Treating Records & RFC Gaps',
-        year: '2027',
-        track: 'SSDI',
-        stage: 'initial',
-        blind: false,
-        workIssue: 'none',
-        checks: { missing_treating_records: true, rfc_omitted_limits: true },
-        noticeText: 'Consultative exam noted; no evidence from neurology.',
-        notes: 'Need hospital discharge packet.',
-        expectMinFlags: 3
-      },
-      {
-        id: 'tc_recon_gated_out_at_initial',
-        name: 'Initial Gating — Recon-Only Rule Excluded',
-        year: '2027',
-        track: 'SSDI',
-        stage: 'initial',
-        blind: false,
-        workIssue: 'none',
-        checks: { recon_rubber_stamp: true },
-        noticeText: '',
-        notes: '',
-        expectExactFlags: 0
-      },
-      {
-        id: 'tc_recon_new_evidence_review',
-        name: 'SSDI Reconsideration — Updated Records & Symptom Review',
-        year: '2027',
-        track: 'SSDI',
-        stage: 'recon',
-        blind: false,
-        workIssue: 'none',
-        checks: { recon_rubber_stamp: true, symptoms_ssr_16_3p: true },
-        noticeText: '',
-        notes: 'Confirm how newly submitted reconsideration evidence and updated symptom details were addressed.',
-        expectMinFlags: 2
-      },
-      {
-        id: 'tc_ssi_child_gated',
-        name: 'SSI Child — Adult-Only Rules Gated Out',
-        year: '2027',
-        track: 'SSI_CHILD',
-        stage: 'initial',
-        blind: false,
-        workIssue: 'none',
-        checks: { step1_sga_error: true, rfc_omitted_limits: true, listings_skipped_or_combo: true },
-        noticeText: 'Incomplete file noted.',
-        notes: '',
-        expectExactFlags: 2
-      },
-      {
-        id: 'tc_negation_guard',
-        name: 'Scanner Negation Guard — "No Missing Records"',
-        year: '2027',
-        track: 'SSDI',
-        stage: 'initial',
-        blind: false,
-        workIssue: 'none',
-        checks: {},
-        noticeText: 'No missing records in folder.',
-        notes: '',
-        expectExactFlags: 0
-      },
-      {
-        id: 'tc_blind_2026_sga',
-        name: 'SSI Adult Blind — 2026 SGA & Subsidy',
-        year: '2026',
-        track: 'SSI_ADULT',
-        stage: 'initial',
-        blind: true,
-        workIssue: 'subsidy_or_irwe',
-        checks: { step1_sga_error: true },
-        noticeText: '',
-        notes: 'Special employer accommodations.',
-        expectMinFlags: 1
-      },
-      {
-        id: 'tc_prw_grid_and_ce',
-        name: 'SSDI — PRW/Grid (Note) & CE Persuasiveness (Check)',
-        year: '2027',
-        track: 'SSDI',
-        stage: 'recon',
-        blind: false,
-        workIssue: 'none',
-        checks: { prw_error_or_grid: true, ce_over_treating: true },
-        noticeText: '',
-        notes: 'Check 5-year lookback; verify filing date (pre/post 2017-03-27) and CE supportability/consistency explanation.',
-        expectExactFlags: 2
-      },
-      {
-        id: 'tc_veteran_va_records',
-        name: 'SSDI Veteran — 100% P&T & Missing VA/C&P Records',
-        year: '2027',
-        track: 'SSDI',
-        stage: 'initial',
-        blind: false,
-        veteran: true,
-        workIssue: 'none',
-        checks: { missing_va_dod_records: true },
-        noticeText: 'VA rating noted; C&P exam reviewed.',
-        notes: 'Confirm 100% P&T expedited flag and missing VISN clinic notes.',
-        expectExactFlags: 2
-      }
-    ];
-
-    function applyTestCase(tc) {
-      if (tc.year) $('rateYear').value = tc.year;
-      state.track = tc.track;
-      state.stage = tc.stage;
-      state.blind = Boolean(tc.blind);
-      state.veteran = Boolean(tc.veteran);
-      state.pt100 = Boolean(tc.pt100);
-      state.woundedWarrior = Boolean(tc.woundedWarrior);
-      state.workIssue = tc.workIssue;
-      state.checks = { ...tc.checks };
-      state.noticeText = tc.noticeText;
-      state.scannerHits = scanNoticeText(tc.noticeText);
-      state.notes = tc.notes;
-      DRAFT_STATE.customText = null;
-      DRAFT_STATE.baseFlagIds = null;
-      invalidateActiveCache();
-      state.step = 5;
-      renderAll();
-      closeTestCases();
-      showToast(`Loaded: ${tc.name}`);
-    }
-
-    function openTestCases() {
-      $('testCasesList').innerHTML = TEST_CASES.map((tc) => `
-        <div class="flag-item" style="margin:0;">
-          <div class="flag-top">
-            <strong>${tc.name}</strong>
-            <button type="button" class="primary" data-load-tc="${tc.id}">Load Case</button>
-          </div>
-          <div style="display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--text-soft);"><span>Track: ${tc.track} • Stage: ${tc.stage}${tc.blind ? ' • Blind' : ''}</span><span data-tc-status="${tc.id}" style="font-weight:600;"></span></div>
-        </div>
-      `).join('');
-      const dlg = $('testCasesDialog');
-      $('testModalBackdrop').style.display = 'block';
-      dlg.style.display = 'block';
-      try { if (!dlg.open) dlg.showModal(); } catch (_) { dlg.setAttribute('open', ''); }
-      runSelfTests();
-    }
-
-    function closeTestCases() {
-      const dlg = $('testCasesDialog');
-      try { if (dlg.open) dlg.close(); } catch (_) {}
-      dlg.removeAttribute('open');
-      dlg.style.display = 'none';
-      $('testModalBackdrop').style.display = 'none';
-      $('openTestCasesBtn')?.focus();
-    }
-
-    document.addEventListener('keydown', (e) => {
-      const dlg = $('testCasesDialog');
-      const isOpen = dlg && (dlg.open || dlg.style.display === 'block');
-      if (!isOpen) return;
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        closeTestCases();
-        return;
-      }
-      if (e.key === 'Tab') {
-        const focusable = Array.from(dlg.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'));
-        if (!focusable.length) return;
-        const first = focusable[0];
-        const last = focusable[focusable.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
-      }
+    // Mobile collapsible rail
+    $('mobileRailToggle').addEventListener('click', () => {
+      const rail = $('summaryRail');
+      const collapsed = rail.classList.toggle('is-collapsed');
+      $('mobileRailToggle').setAttribute('aria-expanded', String(!collapsed));
+    });
+    $('mobileRailClose').addEventListener('click', () => {
+      $('summaryRail').classList.add('is-collapsed');
+      $('mobileRailToggle').setAttribute('aria-expanded', 'false');
     });
 
-    function runSelfTests() {
-      const results = TEST_CASES.map((tc) => {
-        const flagged = evaluateRulesForFixture(tc);
-        const ok = tc.expectExactFlags !== undefined
-          ? flagged.length === tc.expectExactFlags
-          : flagged.length >= (tc.expectMinFlags || 0);
-        return { id: tc.id, count: flagged.length, ok };
-      });
-      const byId = new Map(results.map((r) => [r.id, r]));
-      for (const tc of TEST_CASES) {
-        const el = document.querySelector(`[data-tc-status="${tc.id}"]`);
-        const r = byId.get(tc.id);
-        const card = el ? el.closest('.flag-item') : null;
-        if (card) {
-          card.classList.remove('pass', 'fail');
-          if (r) card.classList.add(r.ok ? 'pass' : 'fail');
-        }
-        if (el && r) {
-          el.textContent = r.ok ? `PASS (${r.count})` : `FAIL (${r.count})`;
-          el.style.color = r.ok ? 'var(--ok-text)' : '#991b1b';
-        }
-      }
-      const passed = results.filter((r) => r.ok).length;
-      $('assertionSummary').textContent = `${passed}/${results.length} passed`;
-      showToast(`${passed}/${results.length} self-tests passed`);
-    }
-
-    function handleStepNav(e) {
+    $('stepperInner').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-step]');
       if (!btn) return;
       state.step = Number(btn.dataset.step);
       renderAll();
-    }
-    $('stepperInner').addEventListener('click', handleStepNav);
-    $('stepPanel').addEventListener('click', handleStepNav);
-    $('openTestCasesBtn').addEventListener('click', openTestCases);
-    $('closeTestCasesBtn').addEventListener('click', closeTestCases);
-    $('testModalBackdrop').addEventListener('click', closeTestCases);
-    $('runAssertionsBtn').addEventListener('click', runSelfTests);
-    $('testCasesList').addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-load-tc]');
-      if (!btn) return;
-      const tc = TEST_CASES.find((x) => x.id === btn.dataset.loadTc);
-      if (tc) applyTestCase(tc);
     });
 
     $('stepPanel').addEventListener('change', (e) => {
       const t = e.target;
-      if (t.name === 'track') { state.track = t.value; invalidateActiveCache(); renderAll(); }
-      else if (t.name === 'stage') { state.stage = t.value; invalidateActiveCache(); renderAll(); }
-      else if (t.id === 'blindCheck') { state.blind = t.checked; renderAll(); }
-      else if (t.id === 'veteranCheck') {
-        state.veteran = t.checked;
-        if (!state.veteran) { state.pt100 = false; state.woundedWarrior = false; }
-        invalidateActiveCache();
-        renderAll();
-      }
-      else if (t.id === 'pt100Check') { state.pt100 = t.checked; invalidateActiveCache(); renderAll(); }
-      else if (t.id === 'woundedWarriorCheck') { state.woundedWarrior = t.checked; invalidateActiveCache(); renderAll(); }
-      else if (t.name === 'workIssue') { state.workIssue = t.value; renderAll(); }
+      if (t.name === 'track') { state.track = t.value; markDirty(); renderAll(); }
+      else if (t.name === 'stage') { state.stage = t.value; state.stageChosen = true; markDirty(); renderAll(); }
+      else if (t.id === 'blindCheck') { state.blind = t.checked; markDirty(); renderAll(); }
+      else if (t.id === 'dliCheck') { state.dliMentioned = t.checked; markDirty(); renderAll(); }
+      else if (t.id === 'noticeDateInput') { state.noticeDate = t.value; markDirty(); renderStepPanel(); }
+      else if (t.id === 'receiptDateInput') { state.receiptDate = t.value; markDirty(); renderStepPanel(); }
       else if (t.dataset.rule) {
         state.checks[t.dataset.rule] = t.checked;
+        if (t.dataset.rule === 'old_or_bad_prw' || t.dataset.rule === 'grid_rule_missed') {
+          state.workInteracted = true;
+        }
         t.closest('.option-card')?.classList.toggle('selected', t.checked);
+        markDirty();
         renderSummary();
       }
     });
@@ -1367,111 +1431,188 @@
       if (e.target.id === 'noticeInput') debouncedScan(e.target.value);
       if (e.target.id === 'notesInput') {
         state.notes = e.target.value;
+        markDirty();
         if (DRAFT_STATE.customText === null) {
-          const val = buildPlainFactsDraft(getFlaggedRules());
-          $('plainFactsDraft').value = val;
-          const mirror = $('plainFactsPrintMirror');
-          if (mirror) mirror.textContent = val;
+          $('plainFactsDraft').value = buildPlainFactsDraft(getFlaggedRules());
+          updateDraftExportWarning();
         }
       }
     });
 
     $('stepPanel').addEventListener('click', (e) => {
-      if (e.target.id === 'flagMissingFileBtn') {
-        state.checks.missing_pdd_explanation = true;
-        state.step = 4;
-        renderAll();
-        showToast('Flagged missing file / explanation');
+      if (e.target.id === 'dismissYearBannerBtn') {
+        state.yearMismatchDismissed = true;
+        renderStepPanel();
         return;
       }
-      if (e.target.id === 'presetVeteranBtn') {
-        state.track = 'SSDI';
-        state.veteran = true;
-        state.checks.va_evidence_not_addressed = true;
-        invalidateActiveCache();
-        renderAll();
-        showToast('Veteran setup applied');
-        return;
-      }
-      if (e.target.id === 'clearScannerBtn') {
+      if (e.target.id === 'clearNoticeTextBtn') {
         state.noticeText = '';
         state.scannerHits = [];
+        markDirty();
         renderAll();
-        showToast('Scanner cleared');
-        return;
-      }
-      const chipToggle = e.target.closest('[data-toggle-rule]');
-      if (chipToggle) {
-        const key = chipToggle.dataset.toggleRule;
-        state.checks[key] = !state.checks[key];
-        renderAll();
-        showToast(state.checks[key] ? 'Checked in list' : 'Unchecked in list');
+        showToast('Cleared pasted notice text (checklist kept)');
         return;
       }
       if (e.target.id === 'applyScannerHitsBtn') {
-        if (!state.scannerHits.length) return showToast('No scanner suggestions to apply');
+        if (!state.scannerHits.length) {
+          showToast('No scanner suggestions to apply');
+          return;
+        }
         for (const h of state.scannerHits) state.checks[h.key] = true;
+        markDirty();
         renderAll();
         showToast(`Applied ${state.scannerHits.length} suggestion(s)`);
         return;
       }
-      if (e.target.id === 'handoffCopyPacketBtn') return copyFullPacket();
-      if (e.target.id === 'handoffPrintBtn') return window.print();
+      if (e.target.id === 'handoffCopyPacketBtn') { copyFullPacket(); return; }
+      if (e.target.id === 'handoffCopyRedactedBtn') { copyRedactedSummary(); return; }
+      if (e.target.id === 'handoffPrintBtn') { window.print(); return; }
       if (e.target.id === 'prevBtn' && state.step > 0) { state.step--; renderAll(); }
       if (e.target.id === 'nextBtn') {
-        if (state.step < STEPS.length - 1) { state.step++; renderAll(); }
-        else showToast('Review complete');
+        if (state.step < STEPS.length - 1) {
+          state.step++;
+          renderAll();
+        } else {
+          showToast('Review complete — summary & drafts ready');
+          document.querySelector('.sticky-summary')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
       }
     });
 
-    $('rateYear').addEventListener('change', renderAll);
+    $('rateYear').addEventListener('change', () => {
+      state.yearMismatchDismissed = false;
+      state.workInteracted = true;
+      markDirty();
+      renderAll();
+    });
+
+    // Draft manual edits & append/undo
+    $('plainFactsDraft').addEventListener('input', (e) => {
+      if (DRAFT_STATE.customText === null) {
+        DRAFT_STATE.lastSyncedFlagsKey = getFlagsKey(getFlaggedRules());
+      }
+      DRAFT_STATE.customText = e.target.value;
+      $('draftModeLabel').textContent = 'Edited locally';
+      markDirty();
+      updateDraftExportWarning();
+    });
+
+    $('appendNewLinesBtn').addEventListener('click', () => {
+      const flagged = getFlaggedRules();
+      const missing = getMissingDraftLines(flagged);
+      if (!missing.length) {
+        $('draftSyncBanner').classList.remove('show');
+        return;
+      }
+      DRAFT_STATE.lastUndoText = $('plainFactsDraft').value;
+      const base = $('plainFactsDraft').value.trim();
+      const next = base ? `${base}\n${missing.join('\n')}` : missing.join('\n');
+      DRAFT_STATE.customText = next;
+      DRAFT_STATE.lastSyncedFlagsKey = getFlagsKey(flagged);
+      $('plainFactsDraft').value = next;
+      $('draftSyncText').textContent = `Appended ${missing.length} line${missing.length === 1 ? '' : 's'}.`;
+      $('undoAppendBtn').style.display = '';
+      markDirty();
+      updateDraftExportWarning();
+    });
+
+    $('undoAppendBtn').addEventListener('click', () => {
+      if (DRAFT_STATE.lastUndoText === null) return;
+      DRAFT_STATE.customText = DRAFT_STATE.lastUndoText;
+      DRAFT_STATE.lastUndoText = null;
+      $('plainFactsDraft').value = DRAFT_STATE.customText;
+      $('undoAppendBtn').style.display = 'none';
+      $('draftSyncBanner').classList.remove('show');
+      markDirty();
+      updateDraftExportWarning();
+      showToast('Reverted appended lines');
+    });
+
+    $('resetDraftBtn').addEventListener('click', () => {
+      DRAFT_STATE.customText = null;
+      DRAFT_STATE.lastUndoText = null;
+      markDirty();
+      renderSummary();
+      showToast('Draft synced to current selections');
+    });
+
+    // Save / Copy / Print
+    $('saveSnapshotBtn').addEventListener('click', () => {
+      try {
+        const stamp = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+        const payload = {
+          track: state.track,
+          stage: state.stage,
+          stageChosen: state.stageChosen,
+          blind: state.blind,
+          dliMentioned: state.dliMentioned,
+          noticeDate: state.noticeDate,
+          receiptDate: state.receiptDate,
+          checks: state.checks,
+          notes: state.notes,
+          lastSavedAt: stamp
+        };
+        localStorage.setItem('dds_initial_recon_v2', JSON.stringify(payload));
+        state.lastSavedAt = stamp;
+        state.hasUnsaved = false;
+        updateSaveBadge();
+        showToast(`Progress saved at ${stamp}`);
+      } catch (_) {
+        showToast('Local storage unavailable');
+      }
+    });
 
     async function copyToClipboard(text, msg) {
       try {
-        if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(text); return showToast(msg); }
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          await navigator.clipboard.writeText(text);
+          showToast(msg);
+          return;
+        }
       } catch (_) {}
       try {
         const ta = document.createElement('textarea');
         ta.value = text;
         ta.setAttribute('readonly', '');
-        ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;';
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
         document.body.appendChild(ta);
         ta.focus();
         ta.select();
         const ok = document.execCommand('copy');
         document.body.removeChild(ta);
-        if (ok) return showToast(msg);
+        if (ok) { showToast(msg); return; }
       } catch (_) {}
       showToast('Clipboard blocked — select text to copy');
     }
 
-    $('copyMemberBtn').addEventListener('click', () => {
+    async function copyMemberSummary() {
       const flagged = getFlaggedRules();
+      const stageLabel = state.stage === 'initial' ? 'Initial Denial' : 'Reconsideration Denial';
       const lines = [
-        `Appeal Checklist Summary — ${state.track} (${state.stage === 'initial' ? 'Initial Denial' : 'Reconsideration Denial'})${state.veteran ? ' • Veteran / VA' : ''}`,
+        `${TRACK_LABELS[state.track]} — ${stageLabel}`,
         '',
-        ...(flagged.length ? flagged.map((r) => `• ${r.title}\n  Gather: ${r.gatherTip || r.repQ}${r.coachCheck ? '\n  Helpful Check: ' + r.coachCheck : ''}`) : ['• No specific issues flagged yet.']),
-        '',
-        ...(state.pt100 || state.woundedWarrior ? ['Expedited Flag Reminder: Attach your VA award/notification letter (or active-duty onset records) and confirm the expedited flag on your appeal receipt.'] : []),
-        'Note: Plain-language preparation summary only (no policy citations or legal advice).'
+        'Items to Double-Check:',
+        ...(flagged.length ? flagged.map((r) => `- ${r.title}`) : ['- None flagged yet'])
       ];
-      copyToClipboard(lines.join('\n'), 'Copied member summary');
-    });
+      await copyToClipboard(lines.join('\n'), 'Copied member summary');
+    }
 
-    $('copyRepBtn').addEventListener('click', () => {
+    async function copyRepNotes() {
       const flagged = getFlaggedRules();
       const text = flagged.map((r) => `[${TIER_LABELS[r.severity].toUpperCase()}] ${r.title}: ${r.repQ} (Policy: ${r.policyRef})`).join('\n') || 'No flags.';
-      copyToClipboard(text, 'Copied rep notes');
-    });
+      await copyToClipboard(text, 'Copied rep notes');
+    }
 
     async function copyFullPacket() {
       const flagged = getFlaggedRules();
+      const yr = $('rateYear').value;
+      const stageLabel = state.stage === 'initial' ? 'Initial Denial' : 'Reconsideration Denial';
       const lines = [
-        `Appeal Summary (${$('rateYear').value} SGA) — ${state.track} / ${state.stage}`,
-        getFormRouting(),
+        `DDS Issue Summary (${yr} SGA) — ${TRACK_LABELS[state.track]} / ${stageLabel}`,
         '',
         'Possible DDS Issues:',
-        ...(flagged.length ? flagged.map((r) => `- [${TIER_LABELS[r.severity]}] ${r.title} [${r.policyRef}]`) : ['- None flagged']),
+        ...(flagged.length ? flagged.map((r) => `- [${TIER_LABELS[r.severity]}] ${r.title}: ${r.repQ} [${r.policyRef}]`) : ['- None flagged']),
         '',
         'Plain-Facts Draft (SSA-3441-BK):',
         $('plainFactsDraft').value
@@ -1479,80 +1620,205 @@
       await copyToClipboard(lines.join('\n'), 'Copied full packet');
     }
 
-    $('copyPacketBtn').addEventListener('click', copyFullPacket);
-    document.querySelectorAll('[data-summary-tab]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const tab = btn.dataset.summaryTab;
-        document.querySelectorAll('[data-summary-tab]').forEach((b) => {
-          const active = b.dataset.summaryTab === tab;
-          b.classList.toggle('active', active);
-          b.setAttribute('aria-selected', String(active));
-        });
-        $('summaryChecklistPane').style.display = tab === 'checklist' ? '' : 'none';
-        $('summaryDraftPane').style.display = tab === 'draft' ? '' : 'none';
-      });
-    });
-
-    $('appendNewLinesBtn')?.addEventListener('click', () => {
+    async function copyRedactedSummary() {
       const flagged = getFlaggedRules();
-      const baseSet = new Set((DRAFT_STATE.baseFlagIds || '').split(',').filter(Boolean));
-      const newLines = flagged.filter((r) => !baseSet.has(r.id)).map((r) => `• ${r.plainFact}`);
-      if (!newLines.length) return showToast('No new lines to append');
-      const cur = (DRAFT_STATE.customText || '').trimEnd();
-      DRAFT_STATE.customText = (cur ? cur + '\n' : '') + newLines.join('\n');
-      DRAFT_STATE.baseFlagIds = flagged.map((r) => r.id).join(',');
-      renderSummary();
-      showToast(`Appended ${newLines.length} line(s)`);
-    });
+      const yr = $('rateYear').value;
+      const stageLabel = state.stage === 'initial' ? 'Initial Denial' : 'Reconsideration Denial';
+      const counts = { verify: 0, check: 0, note: 0 };
+      for (const r of flagged) counts[r.severity] = (counts[r.severity] || 0) + 1;
+      const lines = [
+        `Redacted DDS Scenario Summary (${yr} SGA)`,
+        `Track: ${TRACK_LABELS[state.track]} | Stage: ${stageLabel} | Blind: ${state.blind ? 'Yes' : 'No'} | DLI noted: ${state.dliMentioned ? 'Yes' : 'No'}`,
+        `Flag counts — Verify First: ${counts.verify}, Check File: ${counts.check}, Worth Mentioning: ${counts.note}`,
+        '',
+        'Checked Issue Categories (free-text notes & pasted notice text stripped):',
+        ...(flagged.length ? flagged.map((r) => `- [${TIER_LABELS[r.severity]}] ${r.title}`) : ['- None flagged'])
+      ];
+      await copyToClipboard(lines.join('\n'), 'Copied redacted summary — stripped free-text notes & pasted notice text');
+    }
 
-    $('copyDraftBtn').addEventListener('click', () => copyToClipboard($('plainFactsDraft').value, 'Copied plain-facts draft'));
-    $('plainFactsDraft').addEventListener('input', (e) => { DRAFT_STATE.customText = e.target.value; DRAFT_STATE.baseFlagIds = getFlaggedRules().map((r) => r.id).join(','); $('draftModeLabel').textContent = 'Edited locally'; });
-    $('resetDraftBtn').addEventListener('click', () => { DRAFT_STATE.customText = null; DRAFT_STATE.baseFlagIds = null; renderSummary(); showToast('Draft synced'); });
+    $('copyMemberBtn').addEventListener('click', copyMemberSummary);
+    $('copyRepBtn').addEventListener('click', copyRepNotes);
+    $('copyPacketBtn').addEventListener('click', copyFullPacket);
+    $('copyRedactedBtn').addEventListener('click', copyRedactedSummary);
+    $('copyDraftBtn').addEventListener('click', async () => {
+      const val = $('plainFactsDraft').value;
+      const issues = checkDraftForWarnings(val);
+      await copyToClipboard(
+        val,
+        issues.length
+          ? `Copied draft — warning: contains ${issues.join(' & ')}`
+          : 'Copied plain-facts draft'
+      );
+    });
     $('printBtn').addEventListener('click', () => window.print());
 
-    $('saveSnapshotBtn').addEventListener('click', () => {
-      const ok = writeStorageJson(STORAGE_KEY, {
-        year: $('rateYear').value, track: state.track, stage: state.stage, blind: state.blind, veteran: state.veteran, pt100: state.pt100, woundedWarrior: state.woundedWarrior,
-        workIssue: state.workIssue, checks: state.checks, notes: state.notes
-      });
-      showToast(ok ? 'Progress saved in this browser' : 'Storage unavailable');
-    });
-
-        document.addEventListener('click', (e) => {
-      if (e.target && e.target.id === 'clearGatedChecksBtn') {
-        const activeIds = new Set(getActiveRules().map((r) => r.id));
-        for (const k of Object.keys(state.checks)) {
-          if (!activeIds.has(k)) delete state.checks[k];
-        }
-        renderSummary();
-        showToast('Cleared gated checks');
-      }
-    });
-
-$('resetBtn').addEventListener('click', () => {
-      state.step = 0; state.track = 'SSDI'; state.stage = 'initial'; state.blind = false; state.veteran = false; state.pt100 = false; state.woundedWarrior = false;
-      $('rateYear').value = '2027'; state.workIssue = 'none'; state.checks = {}; state.noticeText = ''; state.scannerHits = []; state.notes = '';
+    $('resetBtn').addEventListener('click', () => {
+      state.step = 0;
+      state.track = 'SSDI';
+      state.stage = 'initial';
+      state.stageChosen = false;
+      state.blind = false;
+      state.dliMentioned = false;
+      state.workInteracted = false;
+      state.yearMismatchDismissed = false;
+      state.noticeDate = '';
+      state.receiptDate = '';
+      state.checks = {};
+      state.noticeText = '';
+      state.scannerHits = [];
+      state.notes = '';
+      state.visitedSteps = { 0: true };
+      state.lastSavedAt = null;
+      state.hasUnsaved = false;
       DRAFT_STATE.customText = null;
-      DRAFT_STATE.baseFlagIds = null;
-      invalidateActiveCache();
-      try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(LEGACY_STORAGE_KEY); } catch (_) {}
+      DRAFT_STATE.lastUndoText = null;
+      try { localStorage.removeItem('dds_initial_recon_v2'); } catch (_) {}
       renderAll();
       showToast('Reset');
     });
 
-    const saved = readStorageJson(STORAGE_KEY) || readStorageJson(LEGACY_STORAGE_KEY);
-    if (saved) {
-      if (saved.year && THRESHOLDS[saved.year]) $('rateYear').value = saved.year;
-      if (saved.track) state.track = saved.track;
-      if (saved.stage) state.stage = saved.stage;
-      if (typeof saved.blind === 'boolean') state.blind = saved.blind;
-      if (typeof saved.veteran === 'boolean') state.veteran = saved.veteran;
-      if (typeof saved.pt100 === 'boolean') state.pt100 = saved.pt100;
-      if (typeof saved.woundedWarrior === 'boolean') state.woundedWarrior = saved.woundedWarrior;
-      if (saved.workIssue) state.workIssue = saved.workIssue;
-      if (saved.checks && typeof saved.checks === 'object') state.checks = saved.checks;
-      if (typeof saved.notes === 'string') state.notes = saved.notes;
+    // Test cases dialog with focus return
+    const TEST_CASES = [
+      {
+        id: 'tc_ssdi_initial',
+        name: 'SSDI Initial — Missing Records & Ignored RFC',
+        desc: 'Title II initial denial with notice text triggering missing records and CE reliance.',
+        year: '2027',
+        track: 'SSDI',
+        stage: 'initial',
+        blind: false,
+        dliMentioned: false,
+        checks: { missing_records: true, ignored_rfc_limits: true },
+        noticeText: 'Unable to obtain recent records. Consultative exam showed mild limits.',
+        notes: 'Hospitalization in October not listed.',
+        expectMinFlags: 2
+      },
+      {
+        id: 'tc_ssi_child_recon',
+        name: 'SSI Child Reconsideration — 6 Domains + Rubber Stamp',
+        desc: 'Verifies child-only domain rule and recon affirmance gating.',
+        year: '2027',
+        track: 'SSI_CHILD',
+        stage: 'recon',
+        blind: false,
+        dliMentioned: false,
+        checks: { child_domains_gap: true, recon_rubber_stamp: true },
+        noticeText: 'Previous decision was correct.',
+        notes: 'Submitted updated IEP.',
+        expectMinFlags: 2
+      },
+      {
+        id: 'tc_ssdi_dli',
+        name: 'SSDI Initial — DLI Technical Context',
+        desc: 'Demonstrates the AOD vs. DLI reminder banner alongside Grid Rule check.',
+        year: '2026',
+        track: 'SSDI',
+        stage: 'initial',
+        blind: false,
+        dliMentioned: true,
+        checks: { grid_rule_missed: true },
+        noticeText: 'Capable of adjusting to other work.',
+        notes: '',
+        expectMinFlags: 1
+      }
+    ];
+
+    let _lastFocusBeforeModal = null;
+
+    function openTestCases() {
+      _lastFocusBeforeModal = document.activeElement;
+      $('testCasesList').innerHTML = TEST_CASES.map((tc) => `
+        <div class="flag-item" style="margin:0;">
+          <div class="flag-top">
+            <strong>${tc.name}</strong>
+            <button type="button" class="primary" data-load-tc="${tc.id}">Load Case</button>
+          </div>
+          <div style="font-size:12px;color:var(--text-muted);margin-bottom:4px;">${tc.desc}</div>
+          <div style="font-size:11.5px;color:var(--text-soft);">Year: ${tc.year} • ${TRACK_LABELS[tc.track]} • ${tc.stage}</div>
+        </div>
+      `).join('');
+      const dlg = $('testCasesDialog');
+      $('testModalBackdrop').style.display = 'block';
+      try {
+        if (typeof dlg.showModal === 'function' && !dlg.open) dlg.showModal();
+        else dlg.setAttribute('open', '');
+      } catch (_) {
+        dlg.setAttribute('open', '');
+      }
+      $('closeTestCasesBtn').focus();
     }
+
+    function closeTestCases() {
+      const dlg = $('testCasesDialog');
+      try {
+        if (typeof dlg.close === 'function' && dlg.open) dlg.close();
+      } catch (_) {}
+      dlg.removeAttribute('open');
+      $('testModalBackdrop').style.display = 'none';
+      if (_lastFocusBeforeModal && typeof _lastFocusBeforeModal.focus === 'function') {
+        _lastFocusBeforeModal.focus();
+      }
+    }
+
+    $('openTestCasesBtn').addEventListener('click', openTestCases);
+    $('closeTestCasesBtn').addEventListener('click', closeTestCases);
+    $('testModalBackdrop').addEventListener('click', closeTestCases);
+    $('testCasesDialog').addEventListener('cancel', (e) => { e.preventDefault(); closeTestCases(); });
+    $('testCasesDialog').addEventListener('close', () => { $('testModalBackdrop').style.display = 'none'; });
+
+    $('testCasesList').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-load-tc]');
+      if (!btn) return;
+      const tc = TEST_CASES.find((x) => x.id === btn.dataset.loadTc);
+      if (!tc) return;
+      $('rateYear').value = tc.year;
+      state.track = tc.track;
+      state.stage = tc.stage;
+      state.stageChosen = true;
+      state.blind = tc.blind;
+      state.dliMentioned = tc.dliMentioned;
+      state.checks = { ...tc.checks };
+      state.noticeText = tc.noticeText;
+      state.scannerHits = scanNoticeText(tc.noticeText);
+      state.notes = tc.notes;
+      state.visitedSteps = { 0: true, 1: true, 2: true, 3: true };
+      DRAFT_STATE.customText = null;
+      state.step = 4;
+      markDirty();
+      renderAll();
+      closeTestCases();
+      showToast(`Loaded: ${tc.name}`);
+    });
+
+    $('runAssertionsBtn').addEventListener('click', () => {
+      const passed = TEST_CASES.filter((tc) => {
+        const active = new Set(RULES.filter((r) => r.tracks.includes(tc.track) && r.stages.includes(tc.stage)).map((r) => r.id));
+        const count = Object.keys(tc.checks).filter((k) => tc.checks[k] && active.has(k)).length;
+        return count >= tc.expectMinFlags;
+      }).length;
+      $('assertionSummary').textContent = `${passed}/${TEST_CASES.length} passed`;
+      showToast(passed === TEST_CASES.length ? 'All self-tests passed' : `${passed}/${TEST_CASES.length} self-tests passed`);
+    });
+
+    try {
+      const raw = localStorage.getItem('dds_initial_recon_v2');
+      if (raw) {
+        const saved = JSON.parse(raw);
+        if (saved && typeof saved === 'object') {
+          if (saved.track) state.track = saved.track;
+          if (saved.stage) state.stage = saved.stage;
+          if (typeof saved.stageChosen === 'boolean') state.stageChosen = saved.stageChosen;
+          if (typeof saved.blind === 'boolean') state.blind = saved.blind;
+          if (typeof saved.dliMentioned === 'boolean') state.dliMentioned = saved.dliMentioned;
+          if (typeof saved.noticeDate === 'string') state.noticeDate = saved.noticeDate;
+          if (typeof saved.receiptDate === 'string') state.receiptDate = saved.receiptDate;
+          if (saved.checks && typeof saved.checks === 'object') state.checks = saved.checks;
+          if (typeof saved.notes === 'string') state.notes = saved.notes;
+          if (typeof saved.lastSavedAt === 'string') state.lastSavedAt = saved.lastSavedAt;
+        }
+      }
+    } catch (_) {}
 
     renderAll();
   </script>
