@@ -3,7 +3,7 @@
 <html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Social Security Initial &amp; Reconsideration DDS Issue Checker (2026/2027) — v9</title>
+  <title>Social Security Initial &amp; Reconsideration DDS Issue Checker (2026/2027) — v9.1</title>
   <style>
     :root {
       --bg: #f4f6f8;
@@ -1158,7 +1158,16 @@
     }
 
     function buildDliResultInnerHtml() {
-      if (!state.aodDate || !state.dliDate) return '';
+      const isoRe = /^\d{4}-\d{2}-\d{2}$/;
+      const hasAod = isoRe.test(state.aodDate || '');
+      const hasDli = isoRe.test(state.dliDate || '');
+      if (!hasAod && !hasDli) return '';
+      if (hasDli && !hasAod) {
+        return `<div class="deadline-box" style="margin-top:8px;"><strong>DLI entered (${escapeHtml(state.dliDate)})</strong>Add an Alleged Onset Date above to compare directly. Either way, medical evidence should document your condition <em>on or before</em> this date.</div>`;
+      }
+      if (hasAod && !hasDli) {
+        return `<div class="deadline-box" style="margin-top:8px;"><strong>Onset date entered (${escapeHtml(state.aodDate)})</strong>Add your Date Last Insured (DLI) above to check whether your onset falls on or before it.</div>`;
+      }
       if (state.aodDate <= state.dliDate) {
         return `<div class="deadline-box" style="margin-top:8px;border-color:var(--ok-border);background:var(--ok-bg);color:var(--ok-text);"><strong>Onset is on or before DLI</strong>Make sure your medical records clearly document your condition <em>before</em> ${escapeHtml(state.dliDate)}.</div>`;
       }
@@ -2206,6 +2215,8 @@
       state.stageChosen = true;
       state.blind = tc.blind;
       state.dliMentioned = tc.dliMentioned;
+      state.aodDate = tc.aodDate || '';
+      state.dliDate = tc.dliDate || '';
       state.checks = { ...tc.checks };
       state.noticeText = tc.noticeText;
       state.scannerHits = scanNoticeText(tc.noticeText);
