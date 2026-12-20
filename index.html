@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<!-- saved from url=(0076)https://reallityfades-hub.github.io/Initial-and-Reconsideration-DDS-Checker/ -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Social Security Initial &amp; Reconsideration DDS Issue Checker (2026/2027) — v7</title>
+  <title>Social Security Initial &amp; Reconsideration DDS Issue Checker (2026/2027) — v8</title>
   <style>
     :root {
       --bg: #f4f6f8;
@@ -721,7 +721,7 @@
       <div class="toolbar">
         <select id="rateYear" aria-label="SGA Threshold Year">
           <option value="2026">2026 SGA</option>
-          <option value="2027" selected>2027 SGA</option>
+          <option value="2027" selected="">2027 SGA</option>
         </select>
         <span class="save-status" id="saveStatusBadge">Local browser only</span>
         <button type="button" class="ghost" id="openTestCasesBtn">Test Cases</button>
@@ -731,26 +731,89 @@
   </header>
 
   <nav class="stepper" aria-label="Wizard steps">
-    <div class="stepper-inner" id="stepperInner"></div>
+    <div class="stepper-inner" id="stepperInner"><button type="button" class="step-btn" data-step="0" aria-current="step">1. Setup</button><button type="button" class="step-btn" data-step="1" aria-current="false">2. Medical &amp; Listings</button><button type="button" class="step-btn" data-step="2" aria-current="false">3. Functioning &amp; Work</button><button type="button" class="step-btn" data-step="3" aria-current="false">4. Notice Scanner</button><button type="button" class="step-btn" data-step="4" aria-current="false">5. Summary</button></div>
   </nav>
 
   <main class="layout">
-    <section class="card" id="stepPanel"></section>
+    <section class="card" id="stepPanel">
+          <h2>Set Up Your Denial Review</h2>
+          <p class="lead">Thresholds active: <strong>2027</strong> • SGA $1,770/mo (Non-Blind).</p>
+          
+          <div class="option-grid">
+            
+              <label class="option-card selected">
+                <input type="radio" name="track" value="SSDI" checked="">
+                <span><span class="option-title">Title II (SSDI)</span><span class="option-sub">Work credits + 5-step medical review.</span></span>
+              </label>
+            
+              <label class="option-card ">
+                <input type="radio" name="track" value="SSI_ADULT">
+                <span><span class="option-title">Title XVI (SSI Adult)</span><span class="option-sub">Need-based + 5-step medical review.</span></span>
+              </label>
+            
+              <label class="option-card ">
+                <input type="radio" name="track" value="SSI_CHILD">
+                <span><span class="option-title">Title XVI (SSI Child)</span><span class="option-sub">Functional equivalence across 6 domains.</span></span>
+              </label>
+            
+          </div>
+          <div style="margin-top:4px;margin-bottom:8px;">
+            <h3 style="margin:0 0 2px;font-size:15px;">Denial Stage</h3>
+            <div style="font-size:12.5px;color:var(--text-muted);">Choose the stage on your latest notice to tailor forms and rules:</div>
+          </div>
+          <div class="option-grid">
+            
+              <label class="option-card ">
+                <input type="radio" name="stage" value="initial">
+                <span><span class="option-title">Initial Denial</span><span class="option-sub">Next appeal is Reconsideration.</span></span>
+              </label>
+            
+              <label class="option-card ">
+                <input type="radio" name="stage" value="recon">
+                <span><span class="option-title">Reconsideration Denial</span><span class="option-sub">Next appeal is an ALJ Hearing.</span></span>
+              </label>
+            
+          </div>
+          <label class="option-card ">
+            <input type="checkbox" id="blindCheck">
+            <span><span class="option-title">Statutory Blindness applies</span><span class="option-sub">Uses blind SGA ($2,830 in 2026; $2,950 in 2027).</span></span>
+          </label>
+          
+          <label class="option-card " id="dliCard" style="margin-top:8px;">
+            <input type="checkbox" id="dliCheck">
+            <span><span class="option-title">Notice mentions insufficient work credits / Date Last Insured (DLI)</span><span class="option-sub">Helps separate technical SSDI eligibility denials from medical DDS issues.</span></span>
+          </label>
+          <div class="callout warn" id="dliCallout" style="margin-top:8px;display:none;"><strong>AOD vs. DLI Context:</strong> If SSA says you were not insured after your DLI, medical evidence must show your disability began <em>on or before</em> that DLI date (your Alleged Onset Date matters).</div>
+        
+          
+          <div class="callout" style="margin-top:12px;background:var(--surface-subtle);border-color:var(--border);color:var(--text-muted);">
+            Select your <strong>Denial Stage</strong> above to see the matching appeal form, hearing/reconsideration guidance, and optional 60-day deadline anchor.
+          </div>
+        
+        
+        <div class="nav-footer">
+          <button type="button" id="prevBtn" disabled="">← Back</button>
+          <button type="button" class="primary" id="nextBtn">Next Step →</button>
+        </div>
+      </section>
 
     <aside class="sticky-summary is-collapsed" id="summaryRail">
       <button type="button" class="mobile-rail-pill" id="mobileRailToggle" aria-expanded="false" aria-controls="repSummaryCard">
         <span>DDS Issues</span>
         <span class="mobile-pill-counts" id="mobilePillCounts">
-          <span class="mp-badge v">V: 0</span>
-          <span class="mp-badge c">C: 0</span>
-          <span class="mp-badge n">N: 0</span>
-        </span>
+        <span class="mp-badge v">V: 0</span>
+        <span class="mp-badge c">C: 0</span>
+        <span class="mp-badge n">N: 0</span>
+      </span>
         <span style="opacity:0.8;">▲</span>
       </button>
 
       <div class="card summary-card-rep" id="repSummaryCard">
-        <div class="print-stamp" id="printStampMeta">Scrubbed Local Review • No Raw PDF / PII Stored</div>
-        <div class="status-line" id="railStatusLine"></div>
+        <div class="print-stamp" id="printStampMeta">Scrubbed Local Review • Title II (SSDI) / Initial Denial (2027 SGA) • Printed Dec 19, 2026 • No Raw PDF / PII Stored</div>
+        <div class="status-line" id="railStatusLine">
+        <span><span class="status-dot "></span>Based on <strong>1 of 4</strong> sections viewed</span>
+        <span>Notice scanner not run yet</span>
+      </div>
 
         <div class="kpi-row">
           <div>
@@ -767,10 +830,10 @@
         </div>
 
         <div class="tier-pills" id="tierPills">
-          <span class="tier-pill">Verify First: 0</span>
-          <span class="tier-pill">Check File: 0</span>
-          <span class="tier-pill">Worth Mentioning: 0</span>
-        </div>
+        <span class="tier-pill">Verify First: 0</span>
+        <span class="tier-pill">Check File: 0</span>
+        <span class="tier-pill">Worth Mentioning: 0</span>
+      </div>
 
         <div class="baseline-line" id="baselineLine" style="display:none;"></div>
 
@@ -778,9 +841,7 @@
           <strong>Plain Facts Only on SSA Forms:</strong> Keep SSA-3441-BK simple; share CFR/SSR/POMS cites with your rep separately.
         </div>
 
-        <div id="flagsContainer" style="max-height:240px;overflow:auto;-webkit-overflow-scrolling:touch;">
-          <div style="font-size:12.5px;color:var(--text-soft);padding:8px 0;">No DDS issues flagged yet. Check items on the left or scan notice text.</div>
-        </div>
+        <div id="flagsContainer" style="max-height:240px;overflow:auto;-webkit-overflow-scrolling:touch;"><div style="font-size:12.5px;color:var(--text-soft);padding:8px 0;">No DDS issues flagged yet. Check items on the left or scan notice text.</div></div>
 
         <div class="toolbar" style="margin-top:8px;">
           <button type="button" id="copyMemberBtn">Copy Member Summary</button>
@@ -1140,7 +1201,7 @@
         <div class="callout warn" style="margin-top:12px;">
           <strong>Reconsideration Denial → Next Step: ALJ Hearing</strong>
           <ul style="margin:6px 0 0 18px;padding:0;">
-            <li><strong>HA-501-U5</strong> (<em>Request for Hearing by Administrative Law Judge</em>) + <strong>SSA-3441-BK</strong>.</li>
+            <li><strong>HA-501-U5</strong> (<em>Request for Hearing by Administrative Law Judge</em>) + <strong>SSA-3441-BK</strong> (confirm the exact appeal form and deadline printed on your notice).</li>
             <li><strong>Deadline:</strong> Generally 60 days from receipt of your notice.</li>
             <li><strong>Tip:</strong> Request your electronic file early to compare the initial and reconsideration DDEs before your hearing.</li>
           </ul>
@@ -1210,22 +1271,67 @@
 
     const NEGATION_PREFIX_RE = /\b(?:no|not|without|never)\s+(?:any\s+)?$/i;
 
+    const NOTICE_SECTION_HEADERS = [
+      { key: 'evidence', label: 'Evidence / Exhibits', re: /^(?:evidence\s+used|medical\s+evidence|records\s+reviewed|sources\s+of\s+evidence|list\s+of\s+evidence)\b[:\-]?/i },
+      { key: 'exams', label: 'Exam & Opinion Rationale', re: /^(?:consultative\s+exam|medical\s+opinions?|explanation\s+of\s+determination|findings\s+of\s+fact|rationale|fofae)\b[:\-]?/i },
+      { key: 'vocational', label: 'RFC / Vocational / Step 5', re: /^(?:residual\s+functional\s+capacity|rfc|mrfc|past\s+relevant\s+work|prw|vocational|other\s+work|step\s+[45])\b[:\-]?/i },
+      { key: 'recon', label: 'Reconsideration Comparison', re: /^(?:reconsideration|previous\s+decision|prior\s+decision|review\s+of\s+initial)\b[:\-]?/i }
+    ];
+
+    function splitNoticeSections(rawText) {
+      const sections = { evidence: [], exams: [], vocational: [], recon: [], general: [] };
+      const lines = (rawText || '').split(/\r?\n/);
+      let active = 'general';
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line) continue;
+        const matched = NOTICE_SECTION_HEADERS.find((h) => h.re.test(line));
+        if (matched) active = matched.key;
+        sections[active].push(line);
+      }
+      return Object.fromEntries(
+        Object.entries(sections).map(([k, arr]) => [k, arr.join(' ').replace(/\s+/g, ' ').trim()])
+      );
+    }
+
     function scanNoticeText(rawText) {
-      const normalized = (rawText || '').replace(/\s+/g, ' ').trim();
+      const sections = splitNoticeSections(rawText);
+      const hasHeadings = Boolean(sections.evidence || sections.exams || sections.vocational || sections.recon);
       const hits = [];
-      if (!normalized) return hits;
-      for (const p of SCAN_PATTERNS) {
-        const rule = RULES.find((r) => r.id === p.key);
-        if (!rule || !(rule.tracks.includes(state.track) && rule.stages.includes(state.stage))) continue;
-        const flags = p.re.flags.includes('g') ? p.re.flags : `${p.re.flags}g`;
-        const globalRe = new RegExp(p.re.source, flags);
-        for (const m of normalized.matchAll(globalRe)) {
-          const idx = m.index ?? 0;
-          const prefix = normalized.slice(Math.max(0, idx - 24), idx);
-          if (NEGATION_PREFIX_RE.test(prefix)) continue;
-          hits.push({ ...p, snippet: m[0] });
-          break;
+      const seen = new Set();
+
+      const sectionLabel = (k) => (NOTICE_SECTION_HEADERS.find((h) => h.key === k) || {}).label || 'General Text';
+
+      const scanBlock = (key, text, allowedRuleKeys) => {
+        if (!text) return;
+        const where = hasHeadings ? ` (in ${sectionLabel(key)})` : '';
+        for (const p of SCAN_PATTERNS) {
+          if (allowedRuleKeys && !allowedRuleKeys.has(p.key)) continue;
+          if (seen.has(p.key)) continue;
+          const rule = RULES.find((r) => r.id === p.key);
+          if (!rule || !(rule.tracks.includes(state.track) && rule.stages.includes(state.stage))) continue;
+          const flags = p.re.flags.includes('g') ? p.re.flags : `${p.re.flags}g`;
+          const globalRe = new RegExp(p.re.source, flags);
+          for (const m of text.matchAll(globalRe)) {
+            const idx = m.index ?? 0;
+            const prefix = text.slice(Math.max(0, idx - 24), idx);
+            if (NEGATION_PREFIX_RE.test(prefix)) continue;
+            hits.push({ ...p, label: `${p.label}${where}`, snippet: m[0], section: key });
+            seen.add(p.key);
+            break;
+          }
         }
+      };
+
+      if (hasHeadings) {
+        scanBlock('evidence', sections.evidence, new Set(['missing_records']));
+        scanBlock('exams', sections.exams, new Set(['ce_only_reliance', 'missing_records']));
+        scanBlock('vocational', sections.vocational, new Set(['old_or_bad_prw', 'grid_rule_missed']));
+        scanBlock('recon', sections.recon, new Set(['recon_rubber_stamp']));
+        scanBlock('general', sections.general, null);
+      } else {
+        if (!sections.general) return hits;
+        scanBlock('general', sections.general, null);
       }
       return hits;
     }
@@ -1979,6 +2085,20 @@
         noticeText: 'Capable of adjusting to other work.',
         notes: '',
         expectMinFlags: 1
+      },
+      {
+        id: 'tc_section_aware',
+        name: 'Section-Aware Notice — Scoped Evidence & Step 5',
+        desc: 'Verifies headed notice blocks tag matches with their section provenance.',
+        year: '2027',
+        track: 'SSDI',
+        stage: 'initial',
+        blind: false,
+        dliMentioned: false,
+        checks: {},
+        noticeText: 'Evidence Used:\nUnable to obtain records from primary clinic.\n\nPast Relevant Work:\nCapable of adjusting to other work.',
+        notes: '',
+        expectMinFlags: 2
       }
     ];
 
@@ -2050,18 +2170,26 @@
     });
 
     $('runAssertionsBtn').addEventListener('click', () => {
+      const prevTrack = state.track;
+      const prevStage = state.stage;
       const passed = TEST_CASES.filter((tc) => {
+        state.track = tc.track;
+        state.stage = tc.stage;
         const active = new Set(RULES.filter((r) => r.tracks.includes(tc.track) && r.stages.includes(tc.stage)).map((r) => r.id));
-        const count = Object.keys(tc.checks).filter((k) => tc.checks[k] && active.has(k)).length;
+        const merged = { ...tc.checks };
+        for (const h of scanNoticeText(tc.noticeText)) merged[h.key] = true;
+        const count = Object.keys(merged).filter((k) => merged[k] && active.has(k)).length;
         return count >= tc.expectMinFlags;
       }).length;
+      state.track = prevTrack;
+      state.stage = prevStage;
       const phiCheck = scrubPhiText('Dear Jane Doe, SSN 123-45-6789 email test@example.com');
       const phiOk = phiCheck.scrubbed.includes('[REDACTED-SSN]') && phiCheck.scrubbed.includes('[REDACTED-EMAIL]') && phiCheck.scrubbed.includes('[REDACTED-NAME]');
       const negCheck = scanNoticeText('There were no missing records or insufficient evidence.');
       const negOk = negCheck.length === 0;
       const total = TEST_CASES.length + 2;
       const totalPassed = passed + (phiOk ? 1 : 0) + (negOk ? 1 : 0);
-      $('assertionSummary').textContent = `${totalPassed}/${total} passed (incl. PHI & negation)`;
+      $('assertionSummary').textContent = `${totalPassed}/${total} passed (incl. scanner, PHI & negation)`;
       showToast(totalPassed === total ? 'All self-tests passed' : `${totalPassed}/${total} self-tests passed`);
     });
 
@@ -2218,5 +2346,6 @@
 
     renderAll();
   </script>
-</body>
-</html>
+
+
+</body></html>
