@@ -3,7 +3,7 @@
 <html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Social Security Initial &amp; Reconsideration DDS Issue Checker (2026/2027) — v8</title>
+  <title>Social Security Initial &amp; Reconsideration DDS Issue Checker (2026/2027) — v9</title>
   <style>
     :root {
       --bg: #f4f6f8;
@@ -1018,7 +1018,8 @@
       { key: 'ce_only_reliance', label: 'Consultative exam (CE)', re: /\b(consultative\s+exam|ce\s+physician|one-?time\s+exam)\b/i },
       { key: 'old_or_bad_prw', label: 'Past work reference', re: /\b(past\s+relevant\s+work|prw|capable\s+of\s+performing\s+past)\b/i },
       { key: 'grid_rule_missed', label: 'Other work / Step 5', re: /\b(adjust\s+to\s+other\s+work|grid\s+rule|transferable\s+skills|other\s+jobs)\b/i },
-      { key: 'recon_rubber_stamp', label: 'Recon affirmance phrasing', re: /\b(previous\s+decision\s+was\s+correct|affirm(ed)?\s+initial|same\s+decision)\b/i }
+      { key: 'recon_rubber_stamp', label: 'Recon affirmance phrasing', re: /\b(previous\s+decision\s+was\s+correct|previous\s+determination\s+was\s+proper|affirm(ed)?\s+initial|same\s+decision|remains\s+unchanged|prior\s+determination\s+remains|no\s+basis\s+to\s+change|uphold\s+the\s+(?:prior|initial)\s+decision)\b/i },
+      { key: 'missing_new_evidence_exhibit', label: 'New evidence not noted', re: /\b(did\s+not\s+submit\s+any\s+new|no\s+new\s+(?:medical\s+)?evidence|additional\s+evidence\s+was\s+not\s+received|new\s+records\s+not\s+received|without\s+new\s+(?:medical\s+)?evidence)\b/i }
     ];
 
     const POLICY_JARGON_RE = /\b(20\s*CFR|404\.15\d+|416\.9\d+|POMS|DI\s*\d{5}|SSR\s*\d{2}-\d+|Appendix\s+[12]|RFC|PRW|DDE)\b/i;
@@ -1052,6 +1053,8 @@
       stageChosen: false,
       blind: false,
       dliMentioned: false,
+      aodDate: '',
+      dliDate: '',
       workInteracted: false,
       yearMismatchDismissed: false,
       noticeDate: '',
@@ -1152,6 +1155,20 @@
       const el = $('deadlineResults');
       if (!el) return;
       el.innerHTML = buildDeadlineResultsInnerHtml();
+    }
+
+    function buildDliResultInnerHtml() {
+      if (!state.aodDate || !state.dliDate) return '';
+      if (state.aodDate <= state.dliDate) {
+        return `<div class="deadline-box" style="margin-top:8px;border-color:var(--ok-border);background:var(--ok-bg);color:var(--ok-text);"><strong>Onset is on or before DLI</strong>Make sure your medical records clearly document your condition <em>before</em> ${escapeHtml(state.dliDate)}.</div>`;
+      }
+      return `<div class="deadline-box" style="margin-top:8px;border-color:var(--warn-border);background:var(--warn-bg);color:var(--warn-text);"><strong>Onset is after DLI</strong>This creates a technical SSDI hurdle: SSA requires disability to begin on or before ${escapeHtml(state.dliDate)}. Consider checking whether earlier records support an earlier onset date, or whether Title XVI (SSI) applies.</div>`;
+    }
+
+    function updateDliResultsDom() {
+      const el = $('dliResults');
+      if (!el) return;
+      el.innerHTML = buildDliResultInnerHtml();
     }
 
     function renderDeadlineAnchorHtml() {
@@ -1275,7 +1292,7 @@
       { key: 'evidence', label: 'Evidence / Exhibits', re: /^(?:evidence\s+used|medical\s+evidence|records\s+reviewed|sources\s+of\s+evidence|list\s+of\s+evidence)\b[:\-]?/i },
       { key: 'exams', label: 'Exam & Opinion Rationale', re: /^(?:consultative\s+exam|medical\s+opinions?|explanation\s+of\s+determination|findings\s+of\s+fact|rationale|fofae)\b[:\-]?/i },
       { key: 'vocational', label: 'RFC / Vocational / Step 5', re: /^(?:residual\s+functional\s+capacity|rfc|mrfc|past\s+relevant\s+work|prw|vocational|other\s+work|step\s+[45])\b[:\-]?/i },
-      { key: 'recon', label: 'Reconsideration Comparison', re: /^(?:reconsideration|previous\s+decision|prior\s+decision|review\s+of\s+initial)\b[:\-]?/i }
+      { key: 'recon', label: 'Reconsideration Comparison', re: /^(?:reconsideration|explanation\s+of\s+reconsideration|reconsideration\s+determination|previous\s+decision|prior\s+decision|review\s+of\s+initial)\b[:\-]?/i }
     ];
 
     function splitNoticeSections(rawText) {
@@ -1327,7 +1344,7 @@
         scanBlock('evidence', sections.evidence, new Set(['missing_records']));
         scanBlock('exams', sections.exams, new Set(['ce_only_reliance', 'missing_records']));
         scanBlock('vocational', sections.vocational, new Set(['old_or_bad_prw', 'grid_rule_missed']));
-        scanBlock('recon', sections.recon, new Set(['recon_rubber_stamp']));
+        scanBlock('recon', sections.recon, new Set(['recon_rubber_stamp', 'missing_new_evidence_exhibit', 'missing_records']));
         scanBlock('general', sections.general, null);
       } else {
         if (!sections.general) return hits;
@@ -1455,7 +1472,20 @@
             <input type="checkbox" id="dliCheck" ${state.dliMentioned ? 'checked' : ''} />
             <span><span class="option-title">Notice mentions insufficient work credits / Date Last Insured (DLI)</span><span class="option-sub">Helps separate technical SSDI eligibility denials from medical DDS issues.</span></span>
           </label>
-          <div class="callout warn" id="dliCallout" style="margin-top:8px;${state.dliMentioned ? '' : 'display:none;'}"><strong>AOD vs. DLI Context:</strong> If SSA says you were not insured after your DLI, medical evidence must show your disability began <em>on or before</em> that DLI date (your Alleged Onset Date matters).</div>
+          <div class="callout warn" id="dliCallout" style="margin-top:8px;${state.dliMentioned ? '' : 'display:none;'}">
+            <strong>AOD vs. DLI Check (Technical Eligibility):</strong> If SSA says you were not insured after your Date Last Insured (DLI), medical evidence must show your disability began <em>on or before</em> that DLI date.
+            <div class="date-grid" style="margin-top:8px;">
+              <div class="date-field">
+                <label for="aodDateInput">Alleged Onset Date (optional)</label>
+                <input type="date" id="aodDateInput" value="${state.aodDate}">
+              </div>
+              <div class="date-field">
+                <label for="dliDateInput">Date Last Insured (optional)</label>
+                <input type="date" id="dliDateInput" value="${state.dliDate}">
+              </div>
+            </div>
+            <div id="dliResults">${buildDliResultInnerHtml()}</div>
+          </div>
         ` : '';
 
         panel.innerHTML = `
@@ -1718,6 +1748,8 @@
       }
       else if (t.id === 'noticeDateInput') { state.noticeDate = t.value; markDirty(); updateDeadlineResultsDom(); }
       else if (t.id === 'receiptDateInput') { state.receiptDate = t.value; markDirty(); updateDeadlineResultsDom(); }
+      else if (t.id === 'aodDateInput') { state.aodDate = t.value; markDirty(); updateDliResultsDom(); }
+      else if (t.id === 'dliDateInput') { state.dliDate = t.value; markDirty(); updateDliResultsDom(); }
       else if (t.dataset.rule) {
         state.checks[t.dataset.rule] = t.checked;
         if (t.dataset.rule === 'old_or_bad_prw' || t.dataset.rule === 'grid_rule_missed') {
@@ -1905,6 +1937,8 @@
           stageChosen: state.stageChosen,
           blind: state.blind,
           dliMentioned: state.dliMentioned,
+          aodDate: state.aodDate,
+          dliDate: state.dliDate,
           noticeDate: state.noticeDate,
           receiptDate: state.receiptDate,
           checks: state.checks,
@@ -2019,6 +2053,8 @@
       state.stageChosen = false;
       state.blind = false;
       state.dliMentioned = false;
+      state.aodDate = '';
+      state.dliDate = '';
       state.workInteracted = false;
       state.yearMismatchDismissed = false;
       state.noticeDate = '';
@@ -2097,6 +2133,20 @@
         dliMentioned: false,
         checks: {},
         noticeText: 'Evidence Used:\nUnable to obtain records from primary clinic.\n\nPast Relevant Work:\nCapable of adjusting to other work.',
+        notes: '',
+        expectMinFlags: 2
+      },
+      {
+        id: 'tc_recon_new_evidence',
+        name: 'Recon Determination — Missing New Evidence & Affirmance',
+        desc: 'Verifies expanded recon section header and new-evidence scanner pattern.',
+        year: '2027',
+        track: 'SSDI',
+        stage: 'recon',
+        blind: false,
+        dliMentioned: false,
+        checks: {},
+        noticeText: 'Explanation of Reconsideration:\nNo new medical evidence was received. The prior determination remains unchanged.',
         notes: '',
         expectMinFlags: 2
       }
@@ -2203,6 +2253,8 @@
           if (typeof saved.stageChosen === 'boolean') state.stageChosen = saved.stageChosen;
           if (typeof saved.blind === 'boolean') state.blind = saved.blind;
           if (typeof saved.dliMentioned === 'boolean') state.dliMentioned = saved.dliMentioned;
+          if (typeof saved.aodDate === 'string') state.aodDate = saved.aodDate;
+          if (typeof saved.dliDate === 'string') state.dliDate = saved.dliDate;
           if (typeof saved.noticeDate === 'string') state.noticeDate = saved.noticeDate;
           if (typeof saved.receiptDate === 'string') state.receiptDate = saved.receiptDate;
           if (saved.checks && typeof saved.checks === 'object') {
